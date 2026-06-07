@@ -1,6 +1,6 @@
 # Minimal runtime requirements for this repository.
 # Assumed interpreter: Python 3.10.
-# On Jetson or other GPU-specific environments, install the appropriate PyTorch build first.
+# Torch is expected to be installed separately at system level or in the target environment.
+# Do not install it from this file on Jetson unless you explicitly want to replace the existing build.
 
-torch
 transformers>=4.40,<5
