@@ -7,7 +7,12 @@ from typing import Any
 
 import torch
 import torch.nn.functional as F
-from transformers import AutoModel, AutoModelForCausalLM, AutoTokenizer
+from transformers import AutoModel, AutoTokenizer
+
+try:
+    from transformers import AutoModelForCausalLM
+except ImportError:
+    from transformers import AutoModelWithLMHead as AutoModelForCausalLM
 
 
 @dataclass
@@ -95,11 +100,10 @@ def encode_text(
     pooling: str,
     device: str,
 ) -> torch.Tensor:
-    encoded = tokenizer(text, return_tensors="pt", truncation=True)
-    encoded = {key: value.to(device) for key, value in encoded.items()}
+    encoded = _encode_inputs(tokenizer, text, device)
     with torch.no_grad():
         outputs = model(**encoded)
-    return pool_hidden_states(outputs.last_hidden_state, encoded.get("attention_mask"), pooling)
+    return pool_hidden_states(_last_hidden_state(outputs), encoded.get("attention_mask"), pooling)
 
 
 def semantic_similarity(
@@ -191,8 +195,7 @@ def run_latent_steering(
             f"Got encoder={hidden_size} and generator={receiver_hidden_size}."
         )
 
-    prompt_encoding = generator_tokenizer(config.prompt, return_tensors="pt")
-    input_ids = prompt_encoding["input_ids"].to(device)
+    input_ids = _encode_inputs(generator_tokenizer, config.prompt, device)["input_ids"]
 
     hook = LayerSteeringHook()
     handle = layer.register_forward_hook(hook)
@@ -232,9 +235,9 @@ def run_latent_steering(
 
                 hook.set_state(target_embedding, alpha)
                 start_time = time.perf_counter()
-                outputs = generator_model(input_ids=input_ids, use_cache=False)
+                outputs = generator_model(input_ids=input_ids)
                 latency_ms = (time.perf_counter() - start_time) * 1000.0
-                next_token = outputs.logits[:, -1, :].argmax(dim=-1, keepdim=True)
+                next_token = _logits(outputs)[:, -1, :].argmax(dim=-1, keepdim=True)
                 input_ids = torch.cat([input_ids, next_token], dim=-1)
 
                 latent_cosine = _latent_cosine(hook)
@@ -261,7 +264,8 @@ def run_latent_steering(
 
 def _compute_perplexity(model: Any, input_ids: torch.Tensor) -> float:
     with torch.no_grad():
-        loss = model(input_ids=input_ids, labels=input_ids, use_cache=False).loss
+        outputs = _forward_with_labels(model, input_ids)
+        loss = _loss(outputs)
     return float(math.exp(loss.item()))
 
 
@@ -309,11 +313,57 @@ def _load_encoder(model_name: str, local_files_only: bool) -> Any:
 
 
 def _load_from_pretrained(loader: Any, model_name: str, local_files_only: bool, kind: str) -> Any:
+    kwargs = {"local_files_only": True} if local_files_only else {}
     try:
-        return loader.from_pretrained(model_name, local_files_only=local_files_only)
+        return loader.from_pretrained(model_name, **kwargs)
+    except TypeError:
+        try:
+            return loader.from_pretrained(model_name)
+        except Exception as exc:
+            mode = "local cache only" if local_files_only else "remote download or local cache"
+            raise RuntimeError(
+                f"Could not load {kind} '{model_name}' using {mode}. "
+                "If you are offline, pre-download the model and rerun with --local-files-only."
+            ) from exc
     except Exception as exc:
         mode = "local cache only" if local_files_only else "remote download or local cache"
         raise RuntimeError(
             f"Could not load {kind} '{model_name}' using {mode}. "
             "If you are offline, pre-download the model and rerun with --local-files-only."
         ) from exc
+
+
+def _encode_inputs(tokenizer: Any, text: str, device: str) -> dict[str, torch.Tensor]:
+    input_ids = tokenizer.encode(text, return_tensors="pt")
+    if not isinstance(input_ids, torch.Tensor):
+        input_ids = torch.tensor([input_ids], dtype=torch.long)
+    input_ids = input_ids.to(device)
+    return {
+        "input_ids": input_ids,
+        "attention_mask": torch.ones_like(input_ids),
+    }
+
+
+def _last_hidden_state(outputs: Any) -> torch.Tensor:
+    if hasattr(outputs, "last_hidden_state"):
+        return outputs.last_hidden_state
+    return outputs[0]
+
+
+def _logits(outputs: Any) -> torch.Tensor:
+    if hasattr(outputs, "logits"):
+        return outputs.logits
+    return outputs[0]
+
+
+def _loss(outputs: Any) -> torch.Tensor:
+    if hasattr(outputs, "loss"):
+        return outputs.loss
+    return outputs[0]
+
+
+def _forward_with_labels(model: Any, input_ids: torch.Tensor) -> Any:
+    try:
+        return model(input_ids=input_ids, labels=input_ids)
+    except TypeError:
+        return model(input_ids=input_ids, lm_labels=input_ids)

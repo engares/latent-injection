@@ -44,6 +44,10 @@ class ToyTokenizer:
         attention_mask = torch.ones_like(input_ids)
         return {"input_ids": input_ids, "attention_mask": attention_mask}
 
+    def encode(self, text: str, return_tensors: str = "pt"):
+        payload = self(text, return_tensors=return_tensors)
+        return payload["input_ids"]
+
     def decode(self, ids, skip_special_tokens: bool = True) -> str:
         tokens = []
         for idx in ids:
