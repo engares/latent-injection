@@ -8,12 +8,17 @@ print("device:", device, flush=True)
 tok = GPT2Tokenizer.from_pretrained("distilgpt2")
 gpt = GPT2LMHeadModel.from_pretrained("distilgpt2").to(device).eval()
 
-x = tok.encode("Cybersecurity telemetry indicates", return_tensors="pt").to(device)
+ids = tok.encode("Cybersecurity telemetry indicates", return_tensors="pt").to(device)
 
 with torch.no_grad():
-    y = gpt.generate(x, max_length=x.shape[1] + 8, do_sample=False)
+    for _ in range(8):
+        outputs = gpt(ids)
+        logits = outputs[0]
+        next_id = torch.argmax(logits[:, -1, :], dim=-1, keepdim=True)
+        ids = torch.cat([ids, next_id], dim=1)
 
-print("distilgpt2:", tok.decode(y[0].tolist()), flush=True)
+print("distilgpt2:", tok.decode(ids[0].tolist()), flush=True)
+
 
 del gpt
 torch.cuda.empty_cache()
