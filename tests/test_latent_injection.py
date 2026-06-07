@@ -158,6 +158,12 @@ class LatentInjectionTests(unittest.TestCase):
         self.assertEqual(len(result.step_metrics), 3)
         self.assertGreater(result.perplexity, 0.0)
         self.assertTrue(result.generated_text)
+        self.assertEqual(result.prompt, "cybersecurity telemetry indicates")
+        self.assertEqual(result.target_text, "block suspicious login attempt")
+        self.assertEqual(result.encoder_input_text, "block suspicious login attempt")
+        self.assertEqual(result.injection_layer, 1)
+        self.assertEqual(len(result.final_hidden_state_last_token), 16)
+        self.assertTrue(result.final_top_tokens)
         self.assertTrue(all(0.0 <= metric.alpha <= 0.4 for metric in result.step_metrics))
 
     def test_static_alpha_mode_keeps_constant_alpha(self) -> None:

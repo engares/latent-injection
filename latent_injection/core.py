@@ -48,9 +48,15 @@ class StepMetric:
 
 @dataclass
 class SteeringResult:
+    prompt: str
+    target_text: str
+    encoder_input_text: str
+    injection_layer: int
     generated_text: str
     perplexity: float
     step_metrics: List[StepMetric]
+    final_hidden_state_last_token: List[float]
+    final_top_tokens: List[Dict[str, Any]]
 
     def to_dict(self) -> Dict[str, Any]:
         payload = asdict(self)
@@ -207,6 +213,7 @@ def run_latent_steering(
     hook = LayerSteeringHook()
     handle = layer.register_forward_hook(hook)
     step_metrics = []  # type: List[StepMetric]
+    last_outputs = None
     similarity = semantic_similarity(
         encoder_model,
         encoder_tokenizer,
@@ -242,7 +249,8 @@ def run_latent_steering(
 
                 hook.set_state(target_embedding, alpha)
                 start_time = time.perf_counter()
-                outputs = generator_model(input_ids=input_ids)
+                outputs = generator_model(input_ids=input_ids, output_hidden_states=True)
+                last_outputs = outputs
                 latency_ms = (time.perf_counter() - start_time) * 1000.0
                 next_token = _logits(outputs)[:, -1, :].argmax(dim=-1, keepdim=True)
                 input_ids = torch.cat([input_ids, next_token], dim=-1)
@@ -262,10 +270,21 @@ def run_latent_steering(
 
     generated_text = generator_tokenizer.decode(input_ids[0].tolist(), skip_special_tokens=True)
     perplexity = _compute_perplexity(generator_model, input_ids)
+    final_hidden_state = _hidden_states(last_outputs)[-1][:, -1, :].detach().cpu().tolist()[0]
+    final_top_tokens = _top_token_predictions(
+        _logits(last_outputs)[:, -1, :],
+        generator_tokenizer,
+    )
     return SteeringResult(
+        prompt=config.prompt,
+        target_text=config.target_text,
+        encoder_input_text=config.target_text,
+        injection_layer=config.injection_layer,
         generated_text=generated_text,
         perplexity=perplexity,
         step_metrics=step_metrics,
+        final_hidden_state_last_token=final_hidden_state,
+        final_top_tokens=final_top_tokens,
     )
 
 
@@ -371,6 +390,28 @@ def _logits(outputs: Any) -> torch.Tensor:
     if hasattr(outputs, "logits"):
         return outputs.logits
     return outputs[0]
+
+
+def _hidden_states(outputs: Any) -> Tuple[torch.Tensor, ...]:
+    if hasattr(outputs, "hidden_states") and outputs.hidden_states is not None:
+        return outputs.hidden_states
+    raise TypeError("Model outputs do not expose hidden_states. Run the forward pass with output_hidden_states=True.")
+
+
+def _top_token_predictions(logits: torch.Tensor, tokenizer: Any, k: int = 5) -> List[Dict[str, Any]]:
+    probs = F.softmax(logits, dim=-1)
+    top_probs, top_ids = torch.topk(probs, k=min(k, probs.shape[-1]), dim=-1)
+    result = []
+    for prob, token_id in zip(top_probs[0], top_ids[0]):
+        decoded = tokenizer.decode([int(token_id)], skip_special_tokens=False)
+        result.append(
+            {
+                "token_id": int(token_id),
+                "token_text": decoded,
+                "probability": float(prob.item()),
+            }
+        )
+    return result
 
 
 def _loss(outputs: Any) -> torch.Tensor:

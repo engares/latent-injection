@@ -13,7 +13,7 @@ from latent_injection import SteeringConfig, load_pretrained_pair, resolve_devic
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Run cross-model latent steering with DistilGPT2 and DistilBERT.")
     parser.add_argument("--prompt", default="Cybersecurity telemetry indicates")
-    parser.add_argument("--target-text", default="Block suspicious login attempt.")
+    parser.add_argument("--target-text", default="The patient showed reduced inflammation after treatment.")
     parser.add_argument("--generator-model", default="distilgpt2")
     parser.add_argument("--encoder-model", default="distilbert-base-uncased")
     parser.add_argument("--injection-layer", type=int, default=4)
