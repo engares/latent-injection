@@ -284,11 +284,13 @@ def _resolve_injection_layer(model: Any, injection_layer: int) -> Any:
 
 
 def _load_tokenizer(model_name: str, local_files_only: bool) -> Any:
+    # Slow tokenizers avoid the Rust `tokenizers` dependency on older Jetson setups.
     return _load_from_pretrained(
         AutoTokenizer,
         model_name,
         local_files_only,
         kind="tokenizer",
+        use_fast=False,
     )
 
 
@@ -310,8 +312,16 @@ def _load_encoder(model_name: str, local_files_only: bool) -> Any:
     )
 
 
-def _load_from_pretrained(loader: Any, model_name: str, local_files_only: bool, kind: str) -> Any:
-    kwargs = {"local_files_only": True} if local_files_only else {}
+def _load_from_pretrained(
+    loader: Any,
+    model_name: str,
+    local_files_only: bool,
+    kind: str,
+    **extra_kwargs: Any,
+) -> Any:
+    kwargs = dict(extra_kwargs)
+    if local_files_only:
+        kwargs["local_files_only"] = True
     try:
         return loader.from_pretrained(model_name, **kwargs)
     except TypeError:

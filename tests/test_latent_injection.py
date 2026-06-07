@@ -1,4 +1,5 @@
 import unittest
+from unittest.mock import Mock
 
 import torch
 from transformers import DistilBertConfig, DistilBertModel, GPT2Config, GPT2LMHeadModel
@@ -9,6 +10,7 @@ from latent_injection import (
     compute_alpha,
     normalize_steering_vector,
     run_latent_steering,
+    _load_from_pretrained,
 )
 
 
@@ -172,6 +174,26 @@ class LatentInjectionTests(unittest.TestCase):
         )
 
         self.assertEqual([metric.alpha for metric in result.step_metrics], [0.3, 0.3])
+
+    def test_tokenizer_loader_forces_slow_tokenizer(self) -> None:
+        loader = Mock()
+        expected = object()
+        loader.from_pretrained.return_value = expected
+
+        result = _load_from_pretrained(
+            loader,
+            "distilbert-base-uncased",
+            local_files_only=True,
+            kind="tokenizer",
+            use_fast=False,
+        )
+
+        self.assertIs(result, expected)
+        loader.from_pretrained.assert_called_once_with(
+            "distilbert-base-uncased",
+            use_fast=False,
+            local_files_only=True,
+        )
 
 
 if __name__ == "__main__":

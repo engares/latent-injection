@@ -162,3 +162,10 @@ Si el control adaptativo diverge en vez de converger, eso dice algo sobre la din
 - [ ] Pipeline de intervención básico
 - [ ] Loop adaptativo α_t
 - [ ] Infraestructura de métricas
+
+
+
+python3.6 -m venv --system-site-packages .venv
+source .venv/bin/activate
+python -m pip install --upgrade "pip<22" setuptools wheel
+python -m pip install -r requirements.txt --no-deps

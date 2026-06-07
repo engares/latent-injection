@@ -51,7 +51,9 @@ def main() -> int:
 
 
 def _from_pretrained(loader, model_name):
-    kwargs = {"local_files_only": True} if LOCAL_FILES_ONLY else {}
+    kwargs = {"use_fast": False} if loader is AutoTokenizer else {}
+    if LOCAL_FILES_ONLY:
+        kwargs["local_files_only"] = True
     try:
         return loader.from_pretrained(model_name, **kwargs)
     except TypeError:
