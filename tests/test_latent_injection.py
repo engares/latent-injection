@@ -23,6 +23,7 @@ from latent_injection import (
     run_latent_steering,
     _load_from_pretrained,
 )
+from latent_injection.core import _hidden_states
 
 
 class ToyTokenizer:
@@ -220,6 +221,14 @@ class LatentInjectionTests(unittest.TestCase):
             use_fast=False,
             local_files_only=True,
         )
+
+    def test_hidden_states_supports_legacy_tuple_outputs(self) -> None:
+        hidden_states = (torch.randn(1, 3, 4), torch.randn(1, 3, 4))
+        outputs = (torch.randn(1, 3, 5), ("cache",), hidden_states)
+
+        resolved = _hidden_states(outputs)
+
+        self.assertEqual(resolved, hidden_states)
 
 
 if __name__ == "__main__":

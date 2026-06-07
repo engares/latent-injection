@@ -395,6 +395,10 @@ def _logits(outputs: Any) -> torch.Tensor:
 def _hidden_states(outputs: Any) -> Tuple[torch.Tensor, ...]:
     if hasattr(outputs, "hidden_states") and outputs.hidden_states is not None:
         return outputs.hidden_states
+    if isinstance(outputs, (tuple, list)):
+        for item in reversed(outputs[1:]):
+            if isinstance(item, (tuple, list)) and item and all(isinstance(tensor, torch.Tensor) for tensor in item):
+                return tuple(item)
     raise TypeError("Model outputs do not expose hidden_states. Run the forward pass with output_hidden_states=True.")
 
 
