@@ -165,7 +165,14 @@ Si el control adaptativo diverge en vez de converger, eso dice algo sobre la din
 
 
 
+
+
+deactivate 2>/dev/null || true
+rm -rf .venv
+export OPENBLAS_CORETYPE=ARMV8
 python3.6 -m venv --system-site-packages .venv
 source .venv/bin/activate
 python -m pip install --upgrade "pip<22" setuptools wheel
-python -m pip install -r requirements.txt --no-deps
+python -m pip install --no-deps -r requirements.txt
+python -X faulthandler -c "from pytorch_transformers import GPT2Config, DistilBertConfig; print('ok')"
+python tests/test_latent_injection.py
