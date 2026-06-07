@@ -8,11 +8,12 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 import torch
+from torch import nn
 
 try:
-    from pytorch_transformers import DistilBertConfig, DistilBertModel, GPT2Config, GPT2LMHeadModel
+    from pytorch_transformers import GPT2Config, GPT2LMHeadModel
 except ImportError:
-    from transformers import DistilBertConfig, DistilBertModel, GPT2Config, GPT2LMHeadModel
+    from transformers import GPT2Config, GPT2LMHeadModel
 
 from latent_injection import (
     LayerSteeringHook,
@@ -71,6 +72,21 @@ class ToyTokenizer:
         return " ".join(tokens)
 
 
+class ToyEncoderOutput:
+    def __init__(self, last_hidden_state: torch.Tensor) -> None:
+        self.last_hidden_state = last_hidden_state
+
+
+class ToyEncoderModel(nn.Module):
+    def __init__(self, vocab_size: int, hidden_size: int) -> None:
+        super().__init__()
+        self.embedding = nn.Embedding(vocab_size, hidden_size)
+
+    def forward(self, input_ids: torch.Tensor, attention_mask: torch.Tensor = None) -> ToyEncoderOutput:
+        del attention_mask
+        return ToyEncoderOutput(self.embedding(input_ids))
+
+
 class LatentInjectionTests(unittest.TestCase):
     def test_compute_alpha_respects_maximum(self) -> None:
         self.assertEqual(compute_alpha(0.9, 0.7, 0.5), 0.0)
@@ -107,16 +123,7 @@ class LatentInjectionTests(unittest.TestCase):
                 eos_token_id=tokenizer.eos_token_id,
             )
         )
-        encoder = DistilBertModel(
-            DistilBertConfig(
-                vocab_size=len(tokenizer.token_to_id),
-                max_position_embeddings=32,
-                dim=16,
-                hidden_dim=32,
-                n_layers=2,
-                n_heads=2,
-            )
-        )
+        encoder = ToyEncoderModel(vocab_size=len(tokenizer.token_to_id), hidden_size=16)
         config = SteeringConfig(
             prompt="cybersecurity telemetry indicates",
             target_text="block suspicious login attempt",
@@ -154,16 +161,7 @@ class LatentInjectionTests(unittest.TestCase):
                 eos_token_id=tokenizer.eos_token_id,
             )
         )
-        encoder = DistilBertModel(
-            DistilBertConfig(
-                vocab_size=len(tokenizer.token_to_id),
-                max_position_embeddings=32,
-                dim=16,
-                hidden_dim=32,
-                n_layers=2,
-                n_heads=2,
-            )
-        )
+        encoder = ToyEncoderModel(vocab_size=len(tokenizer.token_to_id), hidden_size=16)
         config = SteeringConfig(
             prompt="cybersecurity telemetry indicates",
             target_text="block suspicious login attempt",
