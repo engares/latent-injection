@@ -1,9 +1,7 @@
-from __future__ import annotations
-
 from dataclasses import asdict, dataclass
 import math
 import time
-from typing import Any
+from typing import Any, Dict, List, Optional, Tuple
 
 import torch
 import torch.nn.functional as F
@@ -28,7 +26,7 @@ class SteeringConfig:
     pooling: str = "cls"
     generator_model_name: str = "distilgpt2"
     encoder_model_name: str = "distilbert-base-uncased"
-    device: str | None = None
+    device: Optional[str] = None
     local_files_only: bool = False
 
 
@@ -45,9 +43,9 @@ class StepMetric:
 class SteeringResult:
     generated_text: str
     perplexity: float
-    step_metrics: list[StepMetric]
+    step_metrics: List[StepMetric]
 
-    def to_dict(self) -> dict[str, Any]:
+    def to_dict(self) -> Dict[str, Any]:
         payload = asdict(self)
         payload["alpha_trajectory"] = [metric.alpha for metric in self.step_metrics]
         payload["similarity_trajectory"] = [metric.similarity for metric in self.step_metrics]
@@ -56,7 +54,7 @@ class SteeringResult:
         return payload
 
 
-def resolve_device(device: str | None = None) -> str:
+def resolve_device(device: Optional[str] = None) -> str:
     if device:
         return device
     return "cuda" if torch.cuda.is_available() else "cpu"
@@ -79,7 +77,7 @@ def normalize_steering_vector(
 
 def pool_hidden_states(
     hidden_states: torch.Tensor,
-    attention_mask: torch.Tensor | None,
+    attention_mask: Optional[torch.Tensor],
     pooling: str,
 ) -> torch.Tensor:
     if pooling == "cls":
@@ -119,7 +117,7 @@ def semantic_similarity(
     return float(similarity.mean().item())
 
 
-def load_pretrained_pair(config: SteeringConfig) -> tuple[Any, Any, Any, Any]:
+def load_pretrained_pair(config: SteeringConfig) -> Tuple[Any, Any, Any, Any]:
     generator_tokenizer = _load_tokenizer(config.generator_model_name, config.local_files_only)
     if generator_tokenizer.pad_token is None and generator_tokenizer.eos_token is not None:
         generator_tokenizer.pad_token = generator_tokenizer.eos_token
@@ -133,9 +131,9 @@ def load_pretrained_pair(config: SteeringConfig) -> tuple[Any, Any, Any, Any]:
 class LayerSteeringHook:
     def __init__(self) -> None:
         self.alpha = 0.0
-        self.steering_vector: torch.Tensor | None = None
-        self.last_original: torch.Tensor | None = None
-        self.last_modified: torch.Tensor | None = None
+        self.steering_vector = None  # type: Optional[torch.Tensor]
+        self.last_original = None  # type: Optional[torch.Tensor]
+        self.last_modified = None  # type: Optional[torch.Tensor]
 
     def set_state(self, steering_vector: torch.Tensor, alpha: float) -> None:
         self.steering_vector = steering_vector
@@ -199,7 +197,7 @@ def run_latent_steering(
 
     hook = LayerSteeringHook()
     handle = layer.register_forward_hook(hook)
-    step_metrics: list[StepMetric] = []
+    step_metrics = []  # type: List[StepMetric]
     similarity = semantic_similarity(
         encoder_model,
         encoder_tokenizer,
@@ -333,7 +331,7 @@ def _load_from_pretrained(loader: Any, model_name: str, local_files_only: bool, 
         ) from exc
 
 
-def _encode_inputs(tokenizer: Any, text: str, device: str) -> dict[str, torch.Tensor]:
+def _encode_inputs(tokenizer: Any, text: str, device: str) -> Dict[str, torch.Tensor]:
     input_ids = tokenizer.encode(text, return_tensors="pt")
     if not isinstance(input_ids, torch.Tensor):
         input_ids = torch.tensor([input_ids], dtype=torch.long)
