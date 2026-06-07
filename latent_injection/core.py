@@ -249,7 +249,7 @@ def run_latent_steering(
 
                 hook.set_state(target_embedding, alpha)
                 start_time = time.perf_counter()
-                outputs = generator_model(input_ids=input_ids, output_hidden_states=True)
+                outputs = _forward_with_hidden_states(generator_model, input_ids)
                 last_outputs = outputs
                 latency_ms = (time.perf_counter() - start_time) * 1000.0
                 next_token = _logits(outputs)[:, -1, :].argmax(dim=-1, keepdim=True)
@@ -425,3 +425,15 @@ def _forward_with_labels(model: Any, input_ids: torch.Tensor) -> Any:
         return model(input_ids=input_ids, labels=input_ids)
     except TypeError:
         return model(input_ids=input_ids, lm_labels=input_ids)
+
+
+def _forward_with_hidden_states(model: Any, input_ids: torch.Tensor) -> Any:
+    try:
+        return model(input_ids=input_ids, output_hidden_states=True)
+    except TypeError:
+        previous = getattr(model.config, "output_hidden_states", False)
+        model.config.output_hidden_states = True
+        try:
+            return model(input_ids=input_ids)
+        finally:
+            model.config.output_hidden_states = previous
