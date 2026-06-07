@@ -7,17 +7,17 @@ import torch
 import torch.nn.functional as F
 
 try:
-    from pytorch_transformers import AutoModel, AutoTokenizer
-    try:
-        from pytorch_transformers import AutoModelForCausalLM
-    except ImportError:
-        from pytorch_transformers import AutoModelWithLMHead as AutoModelForCausalLM
-except ImportError:
     from transformers import AutoModel, AutoTokenizer
     try:
         from transformers import AutoModelForCausalLM
     except ImportError:
         from transformers import AutoModelWithLMHead as AutoModelForCausalLM
+except ImportError:
+    from pytorch_transformers import AutoModel, AutoTokenizer
+    try:
+        from pytorch_transformers import AutoModelForCausalLM
+    except ImportError:
+        from pytorch_transformers import AutoModelWithLMHead as AutoModelForCausalLM
 
 
 @dataclass

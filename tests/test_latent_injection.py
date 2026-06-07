@@ -11,9 +11,9 @@ import torch
 from torch import nn
 
 try:
-    from pytorch_transformers import GPT2Config, GPT2LMHeadModel
-except ImportError:
     from transformers import GPT2Config, GPT2LMHeadModel
+except ImportError:
+    from pytorch_transformers import GPT2Config, GPT2LMHeadModel
 
 from latent_injection import (
     LayerSteeringHook,
@@ -126,7 +126,7 @@ class LatentInjectionTests(unittest.TestCase):
         tokenizer = ToyTokenizer()
         generator = GPT2LMHeadModel(
             GPT2Config(
-                vocab_size=len(tokenizer.token_to_id),
+                len(tokenizer.token_to_id),
                 n_positions=32,
                 n_ctx=32,
                 n_embd=16,
@@ -164,7 +164,7 @@ class LatentInjectionTests(unittest.TestCase):
         tokenizer = ToyTokenizer()
         generator = GPT2LMHeadModel(
             GPT2Config(
-                vocab_size=len(tokenizer.token_to_id),
+                len(tokenizer.token_to_id),
                 n_positions=32,
                 n_ctx=32,
                 n_embd=16,

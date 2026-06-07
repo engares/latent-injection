@@ -174,5 +174,5 @@ python3.6 -m venv --system-site-packages .venv
 source .venv/bin/activate
 python -m pip install --upgrade "pip<22" setuptools wheel
 python -m pip install --no-deps -r requirements.txt
-python -X faulthandler -c "from pytorch_transformers import GPT2Config, DistilBertConfig; print('ok')"
+python -X faulthandler -c "from transformers import GPT2Config, DistilBertConfig; print('ok')"
 python tests/test_latent_injection.py

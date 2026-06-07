@@ -1,14 +1,13 @@
 # Python 3.6 runtime for Jetson + native torch from JetPack.
 # Install torch separately using NVIDIA/JetPack-compatible packages.
-# We use `pytorch-transformers==1.2.0` instead of newer `transformers`
-# because current `transformers` releases for Python 3.6 still require the
-# Rust-backed `tokenizers` package at import time, which is painful on Nano.
+# This repo targets the legacy `transformers==2.1.1` stack that is known to
+# work on Jetson Nano with Python 3.6 and native torch from JetPack.
 # If `import numpy` crashes on Jetson Nano, export `OPENBLAS_CORETYPE=ARMV8`
 # before activating the environment and reinstall `numpy`.
 # Recommended install command:
 #   pip install -r requirements.txt --no-deps
 
-pytorch-transformers==1.2.0
+transformers==2.1.1
 
 numpy==1.19.4
 PyYAML==6.0

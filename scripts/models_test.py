@@ -3,17 +3,17 @@ import sys
 import torch
 
 try:
-    from pytorch_transformers import AutoModel, AutoTokenizer
-    try:
-        from pytorch_transformers import AutoModelForCausalLM
-    except ImportError:
-        from pytorch_transformers import AutoModelWithLMHead as AutoModelForCausalLM
-except ImportError:
     from transformers import AutoModel, AutoTokenizer
     try:
         from transformers import AutoModelForCausalLM
     except ImportError:
         from transformers import AutoModelWithLMHead as AutoModelForCausalLM
+except ImportError:
+    from pytorch_transformers import AutoModel, AutoTokenizer
+    try:
+        from pytorch_transformers import AutoModelForCausalLM
+    except ImportError:
+        from pytorch_transformers import AutoModelWithLMHead as AutoModelForCausalLM
 
 GENERATOR_MODEL = "distilgpt2"
 ENCODER_MODEL = "distilbert-base-uncased"
@@ -46,7 +46,7 @@ def main() -> int:
             next_token = logits[:, -1, :].argmax(dim=-1, keepdim=True)
             input_ids = torch.cat([input_ids, next_token], dim=-1)
 
-    print("distilgpt2:", generator_tokenizer.decode(input_ids[0].tolist()), flush=True)
+    print("{}:".format(GENERATOR_MODEL), generator_tokenizer.decode(input_ids[0].tolist()), flush=True)
 
     encoder_inputs = encoder_tokenizer.encode(TARGET_TEXT, return_tensors="pt").to(device)
     with torch.no_grad():
