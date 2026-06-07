@@ -2,7 +2,11 @@ import unittest
 from unittest.mock import Mock
 
 import torch
-from transformers import DistilBertConfig, DistilBertModel, GPT2Config, GPT2LMHeadModel
+
+try:
+    from pytorch_transformers import DistilBertConfig, DistilBertModel, GPT2Config, GPT2LMHeadModel
+except ImportError:
+    from transformers import DistilBertConfig, DistilBertModel, GPT2Config, GPT2LMHeadModel
 
 from latent_injection import (
     LayerSteeringHook,

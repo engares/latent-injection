@@ -5,12 +5,19 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import torch
 import torch.nn.functional as F
-from transformers import AutoModel, AutoTokenizer
 
 try:
-    from transformers import AutoModelForCausalLM
+    from pytorch_transformers import AutoModel, AutoTokenizer
+    try:
+        from pytorch_transformers import AutoModelForCausalLM
+    except ImportError:
+        from pytorch_transformers import AutoModelWithLMHead as AutoModelForCausalLM
 except ImportError:
-    from transformers import AutoModelWithLMHead as AutoModelForCausalLM
+    from transformers import AutoModel, AutoTokenizer
+    try:
+        from transformers import AutoModelForCausalLM
+    except ImportError:
+        from transformers import AutoModelWithLMHead as AutoModelForCausalLM
 
 
 @dataclass

@@ -1,12 +1,19 @@
 import sys
 
 import torch
-from transformers import AutoModel, AutoTokenizer
 
 try:
-    from transformers import AutoModelForCausalLM
+    from pytorch_transformers import AutoModel, AutoTokenizer
+    try:
+        from pytorch_transformers import AutoModelForCausalLM
+    except ImportError:
+        from pytorch_transformers import AutoModelWithLMHead as AutoModelForCausalLM
 except ImportError:
-    from transformers import AutoModelWithLMHead as AutoModelForCausalLM
+    from transformers import AutoModel, AutoTokenizer
+    try:
+        from transformers import AutoModelForCausalLM
+    except ImportError:
+        from transformers import AutoModelWithLMHead as AutoModelForCausalLM
 
 GENERATOR_MODEL = "distilgpt2"
 ENCODER_MODEL = "distilbert-base-uncased"
