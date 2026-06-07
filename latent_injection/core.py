@@ -147,7 +147,7 @@ class LayerSteeringHook:
         self.alpha = alpha
 
     def __call__(self, _module: Any, _inputs: Any, output: Any) -> Any:
-        hidden_states = output[0] if isinstance(output, tuple) else output
+        hidden_states = output[0] if isinstance(output, (tuple, list)) else output
         original = hidden_states[:, -1, :].detach()
         self.last_original = original
 
@@ -162,6 +162,8 @@ class LayerSteeringHook:
 
         if isinstance(output, tuple):
             return (steered_hidden,) + output[1:]
+        if isinstance(output, list):
+            return [steered_hidden] + output[1:]
         return steered_hidden
 
 

@@ -110,6 +110,18 @@ class LatentInjectionTests(unittest.TestCase):
         self.assertFalse(torch.equal(output[0][:, -1, :], hidden[:, -1, :]))
         self.assertEqual(output[1], "cache")
 
+    def test_hook_supports_list_outputs(self) -> None:
+        hook = LayerSteeringHook()
+        hook.set_state(torch.tensor([[1.0, 0.0, 0.0, 0.0]]), alpha=0.5)
+        hidden = torch.zeros(1, 3, 4)
+        hidden[:, -1, :] = 2.0
+
+        output = hook(None, None, [hidden.clone(), "cache"])
+
+        self.assertIsInstance(output, list)
+        self.assertFalse(torch.equal(output[0][:, -1, :], hidden[:, -1, :]))
+        self.assertEqual(output[1], "cache")
+
     def test_run_latent_steering_with_random_models(self) -> None:
         tokenizer = ToyTokenizer()
         generator = GPT2LMHeadModel(
