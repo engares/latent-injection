@@ -1,34 +1,69 @@
-import torch
-from transformers import GPT2Tokenizer, GPT2LMHeadModel
-from transformers import DistilBertTokenizer, DistilBertModel
+import argparse
+import json
+from pathlib import Path
+import sys
 
-device = "cuda" if torch.cuda.is_available() else "cpu"
-print("device:", device, flush=True)
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
-tok = GPT2Tokenizer.from_pretrained("distilgpt2")
-gpt = GPT2LMHeadModel.from_pretrained("distilgpt2").to(device).eval()
-
-ids = tok.encode("Cybersecurity telemetry indicates", return_tensors="pt").to(device)
-
-with torch.no_grad():
-    for _ in range(8):
-        outputs = gpt(ids)
-        logits = outputs[0]
-        next_id = torch.argmax(logits[:, -1, :], dim=-1, keepdim=True)
-        ids = torch.cat([ids, next_id], dim=1)
-
-print("distilgpt2:", tok.decode(ids[0].tolist()), flush=True)
+from latent_injection import SteeringConfig, load_pretrained_pair, resolve_device, run_latent_steering
 
 
-del gpt
-torch.cuda.empty_cache()
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description="Run cross-model latent steering with DistilGPT2 and DistilBERT.")
+    parser.add_argument("--prompt", default="Cybersecurity telemetry indicates")
+    parser.add_argument("--target-text", default="Block suspicious login attempt.")
+    parser.add_argument("--generator-model", default="distilgpt2")
+    parser.add_argument("--encoder-model", default="distilbert-base-uncased")
+    parser.add_argument("--injection-layer", type=int, default=4)
+    parser.add_argument("--max-new-tokens", type=int, default=8)
+    parser.add_argument("--alpha-max", type=float, default=0.5)
+    parser.add_argument("--alpha-mode", choices=("adaptive", "static"), default="adaptive")
+    parser.add_argument("--similarity-target", type=float, default=0.7)
+    parser.add_argument("--update-interval", type=int, default=1)
+    parser.add_argument("--pooling", choices=("cls", "mean"), default="cls")
+    parser.add_argument("--device", default=None)
+    parser.add_argument("--local-files-only", action="store_true")
+    return parser
 
-tok2 = DistilBertTokenizer.from_pretrained("distilbert-base-uncased")
-bert = DistilBertModel.from_pretrained("distilbert-base-uncased").to(device).eval()
 
-x2 = tok2.encode("Block suspicious login attempt.", return_tensors="pt").to(device)
+def main() -> int:
+    args = build_parser().parse_args()
+    config = SteeringConfig(
+        prompt=args.prompt,
+        target_text=args.target_text,
+        injection_layer=args.injection_layer,
+        max_new_tokens=args.max_new_tokens,
+        alpha_max=args.alpha_max,
+        alpha_mode=args.alpha_mode,
+        similarity_target=args.similarity_target,
+        update_interval=args.update_interval,
+        pooling=args.pooling,
+        generator_model_name=args.generator_model,
+        encoder_model_name=args.encoder_model,
+        device=args.device,
+        local_files_only=args.local_files_only,
+    )
 
-with torch.no_grad():
-    out = bert(x2)
+    print(f"device: {resolve_device(config.device)}", flush=True)
+    try:
+        generator_model, generator_tokenizer, encoder_model, encoder_tokenizer = load_pretrained_pair(config)
+    except RuntimeError as exc:
+        print(str(exc), file=sys.stderr, flush=True)
+        return 1
 
-print("distilbert hidden:", tuple(out[0].shape), flush=True)
+    result = run_latent_steering(
+        config=config,
+        generator_model=generator_model,
+        generator_tokenizer=generator_tokenizer,
+        encoder_model=encoder_model,
+        encoder_tokenizer=encoder_tokenizer,
+    )
+
+    print(json.dumps(result.to_dict(), indent=2), flush=True)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

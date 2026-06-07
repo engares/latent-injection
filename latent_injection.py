@@ -1,0 +1,319 @@
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass
+import math
+import time
+from typing import Any
+
+import torch
+import torch.nn.functional as F
+from transformers import AutoModel, AutoModelForCausalLM, AutoTokenizer
+
+
+@dataclass
+class SteeringConfig:
+    prompt: str
+    target_text: str
+    injection_layer: int = 4
+    max_new_tokens: int = 16
+    alpha_max: float = 0.5
+    alpha_mode: str = "adaptive"
+    similarity_target: float = 0.7
+    update_interval: int = 1
+    pooling: str = "cls"
+    generator_model_name: str = "distilgpt2"
+    encoder_model_name: str = "distilbert-base-uncased"
+    device: str | None = None
+    local_files_only: bool = False
+
+
+@dataclass
+class StepMetric:
+    step: int
+    alpha: float
+    similarity: float
+    latent_cosine: float
+    latency_ms: float
+
+
+@dataclass
+class SteeringResult:
+    generated_text: str
+    perplexity: float
+    step_metrics: list[StepMetric]
+
+    def to_dict(self) -> dict[str, Any]:
+        payload = asdict(self)
+        payload["alpha_trajectory"] = [metric.alpha for metric in self.step_metrics]
+        payload["similarity_trajectory"] = [metric.similarity for metric in self.step_metrics]
+        payload["latent_cosine_trajectory"] = [metric.latent_cosine for metric in self.step_metrics]
+        payload["latency_ms_trajectory"] = [metric.latency_ms for metric in self.step_metrics]
+        return payload
+
+
+def resolve_device(device: str | None = None) -> str:
+    if device:
+        return device
+    return "cuda" if torch.cuda.is_available() else "cpu"
+
+
+def compute_alpha(similarity: float, similarity_target: float, alpha_max: float) -> float:
+    gap = max(0.0, similarity_target - similarity)
+    return min(alpha_max, alpha_max * gap)
+
+
+def normalize_steering_vector(
+    steering_vector: torch.Tensor,
+    receiver_hidden: torch.Tensor,
+    eps: float = 1e-12,
+) -> torch.Tensor:
+    steering_norm = steering_vector.norm(dim=-1, keepdim=True).clamp_min(eps)
+    receiver_scale = receiver_hidden.norm(dim=-1, keepdim=True).mean(dim=0, keepdim=True)
+    return (steering_vector / steering_norm) * receiver_scale
+
+
+def pool_hidden_states(
+    hidden_states: torch.Tensor,
+    attention_mask: torch.Tensor | None,
+    pooling: str,
+) -> torch.Tensor:
+    if pooling == "cls":
+        return hidden_states[:, 0, :]
+    if pooling == "mean":
+        if attention_mask is None:
+            return hidden_states.mean(dim=1)
+        weights = attention_mask.unsqueeze(-1).to(hidden_states.dtype)
+        denom = weights.sum(dim=1).clamp_min(1.0)
+        return (hidden_states * weights).sum(dim=1) / denom
+    raise ValueError(f"Unsupported pooling strategy: {pooling}")
+
+
+def encode_text(
+    model: Any,
+    tokenizer: Any,
+    text: str,
+    pooling: str,
+    device: str,
+) -> torch.Tensor:
+    encoded = tokenizer(text, return_tensors="pt", truncation=True)
+    encoded = {key: value.to(device) for key, value in encoded.items()}
+    with torch.no_grad():
+        outputs = model(**encoded)
+    return pool_hidden_states(outputs.last_hidden_state, encoded.get("attention_mask"), pooling)
+
+
+def semantic_similarity(
+    model: Any,
+    tokenizer: Any,
+    text: str,
+    target_embedding: torch.Tensor,
+    pooling: str,
+    device: str,
+) -> float:
+    current_embedding = encode_text(model, tokenizer, text, pooling, device)
+    similarity = F.cosine_similarity(current_embedding, target_embedding, dim=-1)
+    return float(similarity.mean().item())
+
+
+def load_pretrained_pair(config: SteeringConfig) -> tuple[Any, Any, Any, Any]:
+    generator_tokenizer = _load_tokenizer(config.generator_model_name, config.local_files_only)
+    if generator_tokenizer.pad_token is None and generator_tokenizer.eos_token is not None:
+        generator_tokenizer.pad_token = generator_tokenizer.eos_token
+
+    generator_model = _load_causal_lm(config.generator_model_name, config.local_files_only)
+    encoder_tokenizer = _load_tokenizer(config.encoder_model_name, config.local_files_only)
+    encoder_model = _load_encoder(config.encoder_model_name, config.local_files_only)
+    return generator_model, generator_tokenizer, encoder_model, encoder_tokenizer
+
+
+class LayerSteeringHook:
+    def __init__(self) -> None:
+        self.alpha = 0.0
+        self.steering_vector: torch.Tensor | None = None
+        self.last_original: torch.Tensor | None = None
+        self.last_modified: torch.Tensor | None = None
+
+    def set_state(self, steering_vector: torch.Tensor, alpha: float) -> None:
+        self.steering_vector = steering_vector
+        self.alpha = alpha
+
+    def __call__(self, _module: Any, _inputs: Any, output: Any) -> Any:
+        hidden_states = output[0] if isinstance(output, tuple) else output
+        original = hidden_states[:, -1, :].detach()
+        self.last_original = original
+
+        if self.steering_vector is None or self.alpha == 0.0:
+            self.last_modified = original
+            return output
+
+        offset = normalize_steering_vector(self.steering_vector, original)
+        steered_hidden = hidden_states.clone()
+        steered_hidden[:, -1, :] = steered_hidden[:, -1, :] + (self.alpha * offset)
+        self.last_modified = steered_hidden[:, -1, :].detach()
+
+        if isinstance(output, tuple):
+            return (steered_hidden,) + output[1:]
+        return steered_hidden
+
+
+def run_latent_steering(
+    config: SteeringConfig,
+    generator_model: Any,
+    generator_tokenizer: Any,
+    encoder_model: Any,
+    encoder_tokenizer: Any,
+) -> SteeringResult:
+    if not config.prompt.strip():
+        raise ValueError("Prompt must not be empty.")
+    if config.update_interval <= 0:
+        raise ValueError("update_interval must be positive.")
+    if config.alpha_mode not in {"adaptive", "static"}:
+        raise ValueError("alpha_mode must be either 'adaptive' or 'static'.")
+
+    device = resolve_device(config.device)
+    generator_model = generator_model.to(device).eval()
+    encoder_model = encoder_model.to(device).eval()
+
+    target_embedding = encode_text(
+        encoder_model,
+        encoder_tokenizer,
+        config.target_text,
+        config.pooling,
+        device,
+    )
+
+    hidden_size = int(target_embedding.shape[-1])
+    layer = _resolve_injection_layer(generator_model, config.injection_layer)
+    receiver_hidden_size = int(getattr(generator_model.config, "n_embd", hidden_size))
+    if hidden_size != receiver_hidden_size:
+        raise ValueError(
+            "Encoder and generator hidden sizes must match for training-free injection. "
+            f"Got encoder={hidden_size} and generator={receiver_hidden_size}."
+        )
+
+    prompt_encoding = generator_tokenizer(config.prompt, return_tensors="pt")
+    input_ids = prompt_encoding["input_ids"].to(device)
+
+    hook = LayerSteeringHook()
+    handle = layer.register_forward_hook(hook)
+    step_metrics: list[StepMetric] = []
+    similarity = semantic_similarity(
+        encoder_model,
+        encoder_tokenizer,
+        config.prompt,
+        target_embedding,
+        config.pooling,
+        device,
+    )
+    alpha = config.alpha_max if config.alpha_mode == "static" else compute_alpha(
+        similarity,
+        config.similarity_target,
+        config.alpha_max,
+    )
+
+    try:
+        with torch.no_grad():
+            for step in range(config.max_new_tokens):
+                if step % config.update_interval == 0:
+                    partial_text = generator_tokenizer.decode(
+                        input_ids[0].tolist(),
+                        skip_special_tokens=True,
+                    )
+                    similarity = semantic_similarity(
+                        encoder_model,
+                        encoder_tokenizer,
+                        partial_text,
+                        target_embedding,
+                        config.pooling,
+                        device,
+                    )
+                    if config.alpha_mode == "adaptive":
+                        alpha = compute_alpha(similarity, config.similarity_target, config.alpha_max)
+
+                hook.set_state(target_embedding, alpha)
+                start_time = time.perf_counter()
+                outputs = generator_model(input_ids=input_ids, use_cache=False)
+                latency_ms = (time.perf_counter() - start_time) * 1000.0
+                next_token = outputs.logits[:, -1, :].argmax(dim=-1, keepdim=True)
+                input_ids = torch.cat([input_ids, next_token], dim=-1)
+
+                latent_cosine = _latent_cosine(hook)
+                step_metrics.append(
+                    StepMetric(
+                        step=step,
+                        alpha=alpha,
+                        similarity=similarity,
+                        latent_cosine=latent_cosine,
+                        latency_ms=latency_ms,
+                    )
+                )
+    finally:
+        handle.remove()
+
+    generated_text = generator_tokenizer.decode(input_ids[0].tolist(), skip_special_tokens=True)
+    perplexity = _compute_perplexity(generator_model, input_ids)
+    return SteeringResult(
+        generated_text=generated_text,
+        perplexity=perplexity,
+        step_metrics=step_metrics,
+    )
+
+
+def _compute_perplexity(model: Any, input_ids: torch.Tensor) -> float:
+    with torch.no_grad():
+        loss = model(input_ids=input_ids, labels=input_ids, use_cache=False).loss
+    return float(math.exp(loss.item()))
+
+
+def _latent_cosine(hook: LayerSteeringHook) -> float:
+    if hook.last_original is None or hook.last_modified is None:
+        return 1.0
+    cosine = F.cosine_similarity(hook.last_original, hook.last_modified, dim=-1)
+    return float(cosine.mean().item())
+
+
+def _resolve_injection_layer(model: Any, injection_layer: int) -> Any:
+    blocks = getattr(getattr(model, "transformer", None), "h", None)
+    if blocks is None:
+        raise TypeError("Generator model does not expose GPT-style transformer blocks at model.transformer.h.")
+    if injection_layer < 0 or injection_layer >= len(blocks):
+        raise ValueError(f"injection_layer must be in [0, {len(blocks) - 1}], got {injection_layer}.")
+    return blocks[injection_layer]
+
+
+def _load_tokenizer(model_name: str, local_files_only: bool) -> Any:
+    return _load_from_pretrained(
+        AutoTokenizer,
+        model_name,
+        local_files_only,
+        kind="tokenizer",
+    )
+
+
+def _load_causal_lm(model_name: str, local_files_only: bool) -> Any:
+    return _load_from_pretrained(
+        AutoModelForCausalLM,
+        model_name,
+        local_files_only,
+        kind="causal LM",
+    )
+
+
+def _load_encoder(model_name: str, local_files_only: bool) -> Any:
+    return _load_from_pretrained(
+        AutoModel,
+        model_name,
+        local_files_only,
+        kind="encoder",
+    )
+
+
+def _load_from_pretrained(loader: Any, model_name: str, local_files_only: bool, kind: str) -> Any:
+    try:
+        return loader.from_pretrained(model_name, local_files_only=local_files_only)
+    except Exception as exc:
+        mode = "local cache only" if local_files_only else "remote download or local cache"
+        raise RuntimeError(
+            f"Could not load {kind} '{model_name}' using {mode}. "
+            "If you are offline, pre-download the model and rerun with --local-files-only."
+        ) from exc

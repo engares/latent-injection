@@ -157,7 +157,7 @@ Si el control adaptativo diverge en vez de converger, eso dice algo sobre la din
 ## Estado actual
 
 - [x] Jetson Nano headless operativa
-- [ ] PyTorch con CUDA nativo en Jetson (JetPack)
+- [x] PyTorch con CUDA nativo en Jetson (JetPack) y modelos funcionando =) 
 - [ ] Implementación de hooks en DistilGPT2
 - [ ] Pipeline de intervención básico
 - [ ] Loop adaptativo α_t
