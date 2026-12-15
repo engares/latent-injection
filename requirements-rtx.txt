@@ -1,0 +1,2 @@
+# Tested on RTX 4060, Python 3.12. Install CUDA PyTorch first (see README).
+transformers==4.52.2

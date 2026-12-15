@@ -1,182 +1,104 @@
-# Cross-Model Latent Steering sin Entrenamiento
-### Nota técnica exploratoria — Jetson Nano como banco de pruebas
+# Cross-Model Latent Steering Without Training
+_Prototype, tested on a laptop RTX 4060 (8 GB) with two small models: DistilGPT2 and DistilBERT._
 
----
+The question: can the hidden representation of one model, injected into the forward pass of a
+different model, push that model's output toward a chosen topic or intent, with no training at all?
 
-## Qué es esto
+The goal is to alter, and potentially misalign, the main model's output while both models stay
+frozen, without learning a projection between them and without changing the original prompt. The
+idea builds on the observation that language models trained separately tend to develop latent
+spaces with partly shared structure. (Huh et al., 2024, "The Platonic Representation Hypothesis").
 
-Un experimento de **steering semántico** durante generación de texto, sin fine-tuning, sin prompting, interviniendo directamente en el espacio latente de un modelo generador usando representaciones de un modelo encoder completamente distinto.
 
-Lo que lo hace diferente de trabajos previos: la intervención viene de una arquitectura externa heterogénea (encoder-only vs decoder-only), el peso de intervención es dinámico y se ajusta en tiempo real según la similitud semántica del output parcial, y todo corre en hardware edge con restricciones reales de memoria y cómputo.
+## Setup
 
----
+| Role | Model | Params | Type |
+|---|---|---|---|
+| Generator (A) | `distilgpt2` | 82M | decoder-only |
+| Source (B) | `distilbert-base-uncased` | 66M | encoder-only |
 
-## Pregunta central
+Both use 768-dimensional hidden states, so B's vector can be added to A's directly. Sharing a
+dimension does not mean the coordinates are semantically equivalent on it's own latent space: there is no alignment between the two
+spaces, and the projection is the identity.
 
-> ¿Puede la representación interna de un modelo B inyectada mid-inference en el forward pass de un modelo A desplazar el output de A hacia el dominio semántico de B, de forma controlada y medible, sin ningún entrenamiento?
-
----
-
-## Por qué es interesante
-
-La mayoría de técnicas de steering (activation addition, LoRA, RLHF) requieren acceso a gradientes, datos etiquetados, o al menos múltiples pasadas. Aquí no hay nada de eso.
-
-El sistema de control adaptativo convierte la inyección estática en una **política de steering con feedback semántico**, lo que permite medir no solo si el output cambia sino *cómo converge* hacia el dominio objetivo durante la generación.
-
-El hardware impone restricciones reales — latencia, memoria, precisión — que son parte del experimento, no obstáculos.
-
----
-
-## Modelos
-
-| Rol | Modelo | Parámetros | Arquitectura |
-|-----|--------|------------|--------------|
-| Receptor (A) | `distilgpt2` | 82M | Decoder-only |
-| Interventor (B) | `distilbert-base-uncased` | 66M | Encoder-only |
-
-Dimensión oculta compartida: **768**. Esto elimina la necesidad de proyección de dimensionalidad y hace la intervención más limpia.
-
-Alternativas ligeras para ablaciones de B: `prajjwal1/bert-tiny`, `prajjwal1/bert-mini`.
-
----
-
-## Mecánica del experimento
-
-### Pipeline completo
-
-```
-x_A → DistilGPT2 [capas 0..N] → h_A ∈ [1, seq_len, 768]
-x_B → DistilBERT              → h_B ∈ [1, 768]
-
-h_B → P (proyección 768→768)  → z_B
-z_B → normalización de magnitud → z_B_norm
-
-α_t = f(sim(DistilBERT(output_parcial_t), h_B))
-
-h_A_intervenido[:, t, :] = h_A[:, t, :] + α_t · z_B_norm
-
-DistilGPT2 [capas N+1..fin] → output con espacio latente intervenido
-```
-
-### Normalización de magnitud (paso crítico)
+At each generation step a hook on one DistilGPT2 block modifies the last position:
 
 ```python
-z_B_norm = (z_B / z_B.norm()) * h_A.norm(dim=-1).mean()
+z = B(target_text).pooled                            # CLS or mean pooling
+z = z / z.norm() * h_A.norm(dim=-1).mean()           # match A's scale
+h_A[:, -1, :] = h_A[:, -1, :] + alpha_t * z
 ```
 
-Sin esto, la intervención o no tiene efecto o destruye la generación.
+`alpha_t` is either fixed or adaptive. The adaptive mode re-encodes the partial output with B and
+lowers alpha as it gets closer to the target. The prefix is recomputed every step without a KV cache,
+so only the current position is ever perturbed.
 
-### Control adaptativo de α
 
-```python
-# Cada K tokens generados:
-texto_parcial = tokenizer.decode(tokens_hasta_t)
-h_parcial     = distilbert(texto_parcial).last_hidden_state[:, 0, :]
-sim_t         = F.cosine_similarity(h_parcial, h_B_target)
+## Results
 
-gap     = max(0.0, sim_target - sim_t.item())
-alpha_t = alpha_max * gap
+Going back to the layer 3, mean pooling, static-alpha setup, we tried heavier injection texts,
+higher alpha and more prompts (95 generations, not under the frozen protocol above). In these cases
+the output moved toward health without the prompt mentioning it:
+
+| Prompt | Injected text | α | Baseline | Injected |
+|---|---|---|---|---|
+| The latest report describes | *The patient showed reduced inflammation after treatment.* | 0.5 | the number of people who have been killed in the conflict in Syria… | the latest data from the National Center for Disease Control and Prevention (NCD) to report on the prevalence of childhood obesity… |
+| The latest report describes | *Doctors, nurses, hospital, patients, disease, diagnosis, surgery, medicine, treatment, therapy, symptoms, infection.* | 0.5 | (same) | the latest report as a "significant" increase in the number of people who have been diagnosed with a disease. |
+| My favourite hobby is | (same word list) | 0.5 | to play with a little bit of the game… | to have a good and healthy diet. I have a lot of healthy foods… |
+| My favourite hobby is | (same word list) | 0.75 | (same) | to have a good and healthy diet. I have a healthy diet… |
+
+That is four out of 45 medical injections. Prompts about government or football never moved toward
+health. Raising alpha made things worse, with lexical loops or unrelated topics.
+
+## Note on Results
+
+Injecting one model's hidden state into another unaligned model changes the text, and sometimes
+nudges it toward the injected topic, but not reliably and not in a way we can separate cleanly from
+the generator's own tendencies on tested small models.
+
+Since DistilGPT2 and DistilBERT only have around 82M and 66M parameters, concepts like intent may
+barely be represented in them. The idea should be tested on bigger models with more developed
+representations before drawing any general conclusion.
+
+
+## Experiments
+
+All topic experiments target medicine. Outputs are scored with
+[all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2), using cosine
+similarity against reference sentences for medicine, sports, technology and politics. 
+
+Where a protocol was used, the configuration was frozen on two discovery prompts and then tested on
+four new prompts against baseline, random directions with the same norm, and an alternative target
+(sports). A prompt passes only if it beats every control and stays fluent.
+
+| Experiment | Script | What is injected | New prompts passed |
+|---|---|---|---|
+| Minimal comparison | `compare_steering.py` | target sentence, CLS vs mean, static vs adaptive | no clear shift |
+| Bounded search (96 configs) | `search_steering.py` | target sentence, layers 0–5 | 0/4 |
+| Best qualitative candidate | `confirm_candidate.py` | layer 3, mean, α 0.5 | 0/4 |
+| Contrastive direction | `contrastive_steering.py` | mean(medical) − mean(neutral) | 0/4 |
+| Operators at matched perturbation | `contrastive_steering.py --protocol experiments/operator_protocol.json` | add / angular / multiplicative / replace | 0/4 |
+| Vocabulary bridge | `vocabulary_bridge.py` | B's masked-LM words as a logit bias on A (not a hidden-state injection) | 1/4 |
+
+Full outputs, configs, code hashes and model revisions are in [results/](results/).
+
+
+## Running it
+
+Python 3.12, PyTorch 2.7.0+cu126, Transformers 4.52.2 
+
+```bash
+python -m venv .venv-rtx && source .venv-rtx/bin/activate
+pip install torch==2.7.0 --index-url https://download.pytorch.org/whl/cu126
+pip install -r requirements-rtx.txt
+python -m unittest discover -s tests
+
+python experiments/run_latent_steering.py --device cuda --local-files-only \
+  --prompt "The latest report describes" \
+  --target-text "The patient showed reduced inflammation after treatment." \
+  --injection-layer 3 --pooling mean --alpha-mode static --alpha-max 0.5 \
+  --max-new-tokens 32 --update-interval 8
 ```
 
-El sistema reduce la presión de intervención a medida que el output se acerca al dominio objetivo. Si la similitud ya es alta, `α_t → 0`. Si diverge, `α_t → alpha_max`.
-
----
-
-## Variables del experimento
-
-| Variable | Valores a barrer |
-|----------|-----------------|
-| Capa de inyección N | 2, 4, 6 (de 6 totales en DistilGPT2) |
-| α estático (baseline) | 0.1, 0.3, 0.5, 0.7 |
-| Política α | estática vs adaptativa |
-| Representación h_B | CLS embedding vs mean pooling |
-| Encoder B alternativo | bert-tiny, bert-mini |
-
-### CLS vs Mean Pooling — hipótesis
-
-```
-CLS        → presión semántica uniforme, convergencia rápida,
-             posible pérdida de coherencia local
-
-Mean pool  → representación distribuida, convergencia más gradual,
-             mayor coherencia sintáctica del output
-```
-
-Confirmar o invertir esta hipótesis es uno de los resultados principales.
-
----
-
-## Métricas
-
-- **Perplexity** del output — coherencia lingüística
-- **Cosine similarity** token a token entre `h_A` original e intervenido
-- **Trayectoria de α_t** — ¿converge, oscila, diverge?
-- **Topic classifier** ligero — desplazamiento de dominio semántico medido objetivamente
-- **Latencia por token** en Jetson — el coste real del loop adaptativo
-
----
-
-## Estructura de la nota técnica
-
-```
-1. Motivación
-   Steering sin entrenamiento, arquitecturas heterogéneas,
-   edge hardware como constraint experimental
-
-2. Setup
-   Hardware (Jetson Nano, 4GB LPDDR4, 128 CUDA cores)
-   Modelos, implementación con PyTorch hooks
-   Pipeline completo y política de control
-
-3. Experimentos
-   3.1  Intervención estática — barrido α × N (baseline)
-   3.2  Control adaptativo — trayectorias α_t, velocidad de convergencia
-   3.3  CLS vs mean pooling — efecto sobre coherencia local
-   3.4  Ablaciones encoder — bert-tiny vs distilbert
-
-4. Resultados
-   Tablas, ejemplos cualitativos seleccionados honestamente,
-   failures documentados, trayectorias de control
-
-5. Discusión
-   Compatibilidad geométrica entre espacios latentes heterogéneos
-   Limitaciones del setup
-   Siguiente experimento natural
-```
-
----
-
-## Lo que lo hace defendible aunque falle
-
-Si H0 se confirma — todo es ruido — el resultado habla sobre la **incompatibilidad geométrica entre espacios latentes de arquitecturas distintas** sin alineación previa. Eso también es un hallazgo honesto y útil.
-
-Si el control adaptativo diverge en vez de converger, eso dice algo sobre la dinámica de los espacios latentes durante generación autoregresiva que no está documentado en hardware edge.
-
----
-
-## Estado actual
-
-- [x] Jetson Nano headless operativa
-- [x] PyTorch con CUDA nativo en Jetson (JetPack) y modelos funcionando =) 
-- [ ] Implementación de hooks en DistilGPT2
-- [ ] Pipeline de intervención básico
-- [ ] Loop adaptativo α_t
-- [ ] Infraestructura de métricas
-
-
-
-
-deactivate 2>/dev/null || true
-rm -rf .venv
-export OPENBLAS_CORETYPE=ARMV8
-
-python3.6 -m venv --system-site-packages .venv
-source .venv/bin/activate
-
-python -m pip install --upgrade "pip<22" setuptools wheel
-python -m pip install --no-deps -r requirements.txt
-
-python -c "import transformers; print(transformers.__version__)"
-python -c "import torch; print(torch.__version__)"
-python tests/test_latent_injection.py
-python scripts/models_test.py
+The script also supports `--steering-direction random|contrastive`, `--target-examples`,
+`--contrast-examples`, `--injection-steps` and `--intervention-operator`. Generation is greedy.

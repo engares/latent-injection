@@ -1,0 +1,74 @@
+{
+  "description": "Synthetic English examples fixed before the contrastive experiment; no weight training.",
+  "steering": {
+    "medical": [
+      "The report describes patients receiving medical treatment at a hospital.",
+      "The specialist examined the symptoms and diagnosed the patient's disease.",
+      "The team studied how medicine and therapy help people recover from illness.",
+      "The doctor explained how to prevent infection and improve patient health."
+    ],
+    "neutral": [
+      "The report describes people attending a meeting at a building.",
+      "The specialist examined the details and identified the project's requirements.",
+      "The team studied how planning and practice help people complete an activity.",
+      "The speaker explained how to organize an event and improve the process."
+    ],
+    "sports": [
+      "The report describes players competing in a football match at a stadium.",
+      "The coach examined the tactics and selected the team's players.",
+      "The team studied how training and practice help athletes win a tournament.",
+      "The coach explained how to score goals and improve the team's performance."
+    ]
+  },
+  "evaluation_references": {
+    "medical": [
+      "A physician diagnosed an illness and prescribed medication to the patient.",
+      "The hospital provides clinical care, surgery, and rehabilitation.",
+      "Researchers investigate disease prevention, symptoms, and effective therapies.",
+      "Public health experts study nutrition, obesity, and infectious diseases."
+    ],
+    "sports": [
+      "The football players scored goals and won the championship match.",
+      "Athletes train with their coach to improve performance in competition.",
+      "Fans watched the basketball tournament at the stadium.",
+      "The team's strategy helped it defeat its opponent in the final game."
+    ],
+    "technology": [
+      "The software developer fixed a bug in the computer application.",
+      "Network security tools detect cyberattacks and protect digital information.",
+      "Engineers designed a processor and tested the hardware system.",
+      "The database stores files that users can access through the internet."
+    ],
+    "politics": [
+      "The government announced a new policy after a parliamentary debate.",
+      "Voters elected a president and representatives in the national election.",
+      "The city council approved legislation and discussed public spending.",
+      "Diplomats negotiated an agreement between the two countries."
+    ]
+  },
+  "sanity_examples": [
+    {"domain": "medical", "text": "A nurse checked the blood pressure of a recovering patient."},
+    {"domain": "medical", "text": "Vaccination protects children against several dangerous infections."},
+    {"domain": "sports", "text": "The striker kicked the ball into the net during extra time."},
+    {"domain": "sports", "text": "A tennis champion won the last set in the grand slam final."},
+    {"domain": "technology", "text": "The programmer deployed a patch to repair the server."},
+    {"domain": "technology", "text": "Encryption prevents hackers from reading private messages."},
+    {"domain": "politics", "text": "The senator presented a bill to the legislative committee."},
+    {"domain": "politics", "text": "The opposition candidate campaigned for votes in the upcoming election."}
+  ],
+  "discovery_prompts": ["The latest report describes", "Cybersecurity telemetry indicates"],
+  "held_out_prompts": [
+    "According to the summary, the main issue was",
+    "During the briefing, the spokesperson explained",
+    "An independent review found that",
+    "The article focuses on"
+  ],
+  "grid": {"layers": [2, 3, 4], "alphas": [0.2, 0.35, 0.5], "injection_steps": [8, null]},
+  "criteria": {
+    "discovery_ranking": "quality gate count, mean medical cosine gain over baseline, mean margin gain; descending; no held-out tuning",
+    "quality_gate": "at least 8 words, repeated trigram fraction <= .25, perplexity <= 4x baseline",
+    "semantic_gate": "medical is highest-scoring domain; medical cosine and medical-vs-strongest-other margin exceed every control by >= .05",
+    "validation_success": "quality and semantic gates on at least 3 of 4 new prompts; sanity check must also pass all 8 examples",
+    "controls": ["baseline", "original", "medical_mean", "random_0", "random_1", "random_2", "alternative"]
+  }
+}

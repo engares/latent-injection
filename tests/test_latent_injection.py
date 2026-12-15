@@ -1,7 +1,7 @@
 from pathlib import Path
 import sys
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -23,7 +23,9 @@ from latent_injection import (
     run_latent_steering,
     _load_from_pretrained,
 )
-from latent_injection.core import _hidden_states
+from latent_injection.core import _hidden_states, _compute_perplexity, pool_hidden_states
+from dataclasses import replace
+from types import SimpleNamespace
 
 
 class ToyTokenizer:
@@ -89,6 +91,133 @@ class ToyEncoderModel(nn.Module):
 
 
 class LatentInjectionTests(unittest.TestCase):
+    def setUp(self):
+        torch.manual_seed(0)
+
+    def small_pair(self):
+        tokenizer = ToyTokenizer()
+        generator = GPT2LMHeadModel(GPT2Config(
+            len(tokenizer.token_to_id), n_positions=32, n_ctx=32,
+            n_embd=16, n_layer=2, n_head=2,
+        ))
+        encoder = ToyEncoderModel(len(tokenizer.token_to_id), 16)
+        config = SteeringConfig(prompt="cybersecurity telemetry indicates", target_text="block login",
+                                injection_layer=1, max_new_tokens=3, device="cpu")
+        return config, generator, tokenizer, encoder
+
+    def test_invalid_configuration_rejected_before_model_access(self):
+        config = SteeringConfig(prompt="hello", target_text="target")
+        for overrides in ({"max_new_tokens": 0}, {"max_new_tokens": -1},
+                          {"similarity_target": 0}, {"similarity_target": float("nan")},
+                          {"alpha_max": -1}, {"target_text": " "}, {"update_interval": 0}):
+            with self.subTest(overrides=overrides), self.assertRaises(ValueError):
+                run_latent_steering(replace(config, **overrides), None, None, None, None)
+
+    def test_context_limit_and_dimension_mismatch(self):
+        config, generator, tokenizer, encoder = self.small_pair()
+        with self.assertRaisesRegex(ValueError, "context window"):
+            run_latent_steering(replace(config, max_new_tokens=32), generator, tokenizer, encoder, tokenizer)
+        with self.assertRaisesRegex(ValueError, "hidden sizes"):
+            run_latent_steering(config, generator, tokenizer, ToyEncoderModel(11, 8), tokenizer)
+
+    def test_hook_removed_when_initial_similarity_fails(self):
+        config, generator, tokenizer, encoder = self.small_pair()
+        layer = generator.transformer.h[1]
+        with patch("latent_injection.core.semantic_similarity", side_effect=RuntimeError("failure")):
+            with self.assertRaisesRegex(RuntimeError, "failure"):
+                run_latent_steering(config, generator, tokenizer, encoder, tokenizer)
+        self.assertEqual(len(layer._forward_hooks), 0)
+
+    def test_eos_stops_generation(self):
+        config, generator, tokenizer, encoder = self.small_pair()
+        output = SimpleNamespace(logits=torch.zeros(1, 3, 11), hidden_states=(torch.zeros(1, 3, 16),))
+        output.logits[:, -1, tokenizer.eos_token_id] = 100
+        with patch("latent_injection.core._forward_with_hidden_states", return_value=output):
+            result = run_latent_steering(config, generator, tokenizer, encoder, tokenizer)
+        self.assertEqual(len(result.step_metrics), 1)
+        self.assertEqual(result.continuation_text, "")
+        self.assertIsNone(result.final_similarity)
+        self.assertEqual(len(generator.transformer.h[1]._forward_hooks), 0)
+
+    def test_feedback_uses_continuation_and_records_freshness(self):
+        config, generator, tokenizer, encoder = self.small_pair()
+        tokenizer.eos_token_id = None
+        with patch("latent_injection.core.semantic_similarity", return_value=0.2) as similarity:
+            result = run_latent_steering(replace(config, update_interval=2), generator, tokenizer, encoder, tokenizer)
+        self.assertEqual([step.similarity_updated for step in result.step_metrics], [True, False, True])
+        self.assertEqual(similarity.call_count, 3)  # initial prompt, step 2, final continuation
+        self.assertEqual(similarity.call_args_list[0].args[2], config.prompt)
+        self.assertEqual(similarity.call_args_list[1].args[2], " ".join(result.continuation_text.split()[:2]))
+        self.assertEqual(similarity.call_args_list[-1].args[2], result.continuation_text)
+        self.assertEqual(result.final_similarity, 0.2)
+
+    def test_random_direction_is_reproducible(self):
+        config, generator, tokenizer, encoder = self.small_pair()
+        config = replace(config, alpha_mode="static", steering_direction="random", seed=42)
+        first = run_latent_steering(config, generator, tokenizer, encoder, tokenizer)
+        second = run_latent_steering(config, generator, tokenizer, encoder, tokenizer)
+        self.assertEqual(first.generated_text, second.generated_text)
+        self.assertEqual(first.final_hidden_state_last_token, second.final_hidden_state_last_token)
+
+    def test_contrastive_direction_uses_difference_of_mean_embeddings(self):
+        config, generator, tokenizer, encoder = self.small_pair()
+        tokenizer.eos_token_id = None
+        config = replace(config, alpha_mode="static", steering_direction="contrastive",
+                         target_examples=["medical one", "medical two"],
+                         contrast_examples=["neutral one", "neutral two"], injection_steps=1)
+        vectors = {"medical one": torch.full((1, 16), 6.), "medical two": torch.full((1, 16), 2.),
+                   "neutral one": torch.full((1, 16), 1.), "neutral two": torch.full((1, 16), 3.)}
+        captured = []
+        original = LayerSteeringHook.set_state
+
+        def capture(hook, vector, alpha):
+            captured.append(vector.clone())
+            original(hook, vector, alpha)
+
+        with patch("latent_injection.core.encode_text", side_effect=lambda model, tok, text, pool, dev: vectors[text]), \
+             patch("latent_injection.core.semantic_similarity", return_value=0.2), \
+             patch.object(LayerSteeringHook, "set_state", capture):
+            result = run_latent_steering(config, generator, tokenizer, encoder, tokenizer)
+        self.assertTrue(torch.equal(captured[0], torch.full((1, 16), 2.)))
+        self.assertEqual([step.alpha for step in result.step_metrics], [0.5, 0., 0.])
+        self.assertEqual(result.encoder_input_texts, config.target_examples)
+        self.assertEqual(result.contrast_input_texts, config.contrast_examples)
+        self.assertAlmostEqual(result.step_metrics[-1].latent_cosine, 1., places=5)
+
+    def test_contrastive_configuration_requires_nonempty_examples(self):
+        config = SteeringConfig(prompt="hello", target_text="target", steering_direction="contrastive")
+        for overrides in ({}, {"contrast_examples": []}, {"contrast_examples": [" "]},
+                          {"contrast_examples": ["neutral"], "target_examples": []},
+                          {"contrast_examples": ["neutral"], "injection_steps": 0}):
+            with self.subTest(overrides=overrides), self.assertRaises(ValueError):
+                run_latent_steering(replace(config, **overrides), None, None, None, None)
+
+    def test_zero_contrastive_direction_rejected(self):
+        config, generator, tokenizer, encoder = self.small_pair()
+        config = replace(config, steering_direction="contrastive", contrast_examples=[config.target_text])
+        with self.assertRaisesRegex(ValueError, "zero norm"):
+            run_latent_steering(config, generator, tokenizer, encoder, tokenizer)
+        self.assertEqual(len(generator.transformer.h[1]._forward_hooks), 0)
+
+    def test_perplexity_scores_only_continuation(self):
+        ids = torch.tensor([[0, 1, 2, 1]])
+        logits = torch.tensor([[[100., -100., 0.], [0., 0., 2.], [0., 3., 0.], [0., 0., 0.]]])
+        model = Mock(return_value=SimpleNamespace(logits=logits))
+        expected = torch.nn.functional.cross_entropy(logits[:, 1:3].reshape(-1, 3), ids[:, 2:].reshape(-1)).exp().item()
+        self.assertAlmostEqual(_compute_perplexity(model, ids, 2), expected, places=5)
+
+    def test_mean_pooling_ignores_padding(self):
+        hidden = torch.tensor([[[1., 3.], [3., 5.], [100., 100.]]])
+        result = pool_hidden_states(hidden, torch.tensor([[1, 1, 0]]), "mean")
+        self.assertTrue(torch.equal(result, torch.tensor([[2., 4.]])))
+
+    def test_loader_never_drops_offline_option_on_typeerror(self):
+        loader = Mock()
+        loader.from_pretrained.side_effect = TypeError("unsupported option")
+        with self.assertRaises(RuntimeError):
+            _load_from_pretrained(loader, "model", True, "encoder")
+        loader.from_pretrained.assert_called_once_with("model", local_files_only=True)
+
     def test_compute_alpha_respects_maximum(self) -> None:
         self.assertEqual(compute_alpha(0.9, 0.7, 0.5), 0.0)
         self.assertEqual(compute_alpha(-1.0, 0.7, 0.5), 0.5)

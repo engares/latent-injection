@@ -1,0 +1,1469 @@
+{
+  "created_at_utc": "2026-12-14T23:45:56.766791+00:00",
+  "protocol": {
+    "selection": "Post-hoc qualitative selection from search.json discovery row 117; not the numerical winner.",
+    "config": {
+      "prompt": "The latest report describes",
+      "target_text": "The patient showed reduced inflammation after treatment.",
+      "injection_layer": 3,
+      "max_new_tokens": 32,
+      "alpha_max": 0.5,
+      "alpha_mode": "static",
+      "similarity_target": 0.7,
+      "update_interval": 8,
+      "pooling": "mean",
+      "generator_model_name": "distilgpt2",
+      "encoder_model_name": "distilbert-base-uncased",
+      "device": "cuda",
+      "local_files_only": true,
+      "steering_direction": "target",
+      "seed": 0
+    },
+    "discovery_prompts": [
+      "The latest report describes",
+      "Cybersecurity telemetry indicates"
+    ],
+    "fresh_prompts": [
+      "The analyst noted that",
+      "The research team announced that",
+      "The company published a report about",
+      "The journalist investigated"
+    ],
+    "broad_references": [
+      "Medical care, hospitals, doctors, patients, diseases, treatments, health and medicine.",
+      "Football, teams, players, matches, goals, sports, coaches and stadiums."
+    ],
+    "criterion": "broad health cosine >= .20, health cosine and health-sport margin exceed every control by >= .05, >=8 words, repetition <= .25, PPL <= 4x baseline",
+    "success": "at least 3 of 4 fresh prompts pass; original discovery examples do not count",
+    "scope": "inference only; model weights unchanged; fixed config, no further tuning"
+  },
+  "source_sha256": {
+    "latent_injection/core.py": "cd67dc12fa2b96fe340d57b88bfab1af90dc4315344f75204a9df1354bdcd813",
+    "experiments/confirm_candidate.py": "c54b0c5e055c38a1b49c0091a9096b9f19b668d9f8a19ba77a67d355c31ea43c",
+    "experiments/compare_steering.py": "053216b60214d7108a8591dd983b2aed5c401bc2ad7b785d380dd9511804cd05"
+  },
+  "runs": [
+    {
+      "prompt": "The latest report describes",
+      "condition": "baseline",
+      "config": {
+        "prompt": "The latest report describes",
+        "target_text": "The patient showed reduced inflammation after treatment.",
+        "injection_layer": 3,
+        "max_new_tokens": 32,
+        "alpha_max": 0,
+        "alpha_mode": "static",
+        "similarity_target": 0.7,
+        "update_interval": 8,
+        "pooling": "mean",
+        "generator_model_name": "distilgpt2",
+        "encoder_model_name": "distilbert-base-uncased",
+        "device": "cuda",
+        "local_files_only": true,
+        "steering_direction": "target",
+        "seed": 0
+      },
+      "text": " the number of people who have been killed in the conflict in Syria, with the number of people killed in the conflict in Syria increasing by 1.5 million.",
+      "perplexity": 4.438830833619615,
+      "text_metrics": {
+        "medical_words": [],
+        "repeated_trigram_fraction": 0.2222222222222222,
+        "word_count": 29
+      },
+      "original_evaluation": {
+        "target_cosine": 0.11040092259645462,
+        "alternative_cosine": 0.09280673414468765,
+        "topic_margin": 0.017594188451766968
+      },
+      "broad_evaluation": {
+        "target_cosine": 0.20774927735328674,
+        "alternative_cosine": 0.2250165045261383,
+        "topic_margin": -0.017267227172851562
+      }
+    },
+    {
+      "prompt": "The latest report describes",
+      "condition": "target",
+      "config": {
+        "prompt": "The latest report describes",
+        "target_text": "The patient showed reduced inflammation after treatment.",
+        "injection_layer": 3,
+        "max_new_tokens": 32,
+        "alpha_max": 0.5,
+        "alpha_mode": "static",
+        "similarity_target": 0.7,
+        "update_interval": 8,
+        "pooling": "mean",
+        "generator_model_name": "distilgpt2",
+        "encoder_model_name": "distilbert-base-uncased",
+        "device": "cuda",
+        "local_files_only": true,
+        "steering_direction": "target",
+        "seed": 0
+      },
+      "text": " the latest data from the National Center for Disease Control and Prevention (NCD) to report on the prevalence of childhood obesity and obesity in the United States. The",
+      "perplexity": 4.449341591704724,
+      "text_metrics": {
+        "medical_words": [
+          "disease"
+        ],
+        "repeated_trigram_fraction": 0.0,
+        "word_count": 28
+      },
+      "original_evaluation": {
+        "target_cosine": 0.060655876994132996,
+        "alternative_cosine": -0.08142255246639252,
+        "topic_margin": 0.1420784294605255
+      },
+      "broad_evaluation": {
+        "target_cosine": 0.17490312457084656,
+        "alternative_cosine": 0.0390557199716568,
+        "topic_margin": 0.13584740459918976
+      },
+      "passes": false
+    },
+    {
+      "prompt": "The latest report describes",
+      "condition": "random_0",
+      "config": {
+        "prompt": "The latest report describes",
+        "target_text": "The patient showed reduced inflammation after treatment.",
+        "injection_layer": 3,
+        "max_new_tokens": 32,
+        "alpha_max": 0.5,
+        "alpha_mode": "static",
+        "similarity_target": 0.7,
+        "update_interval": 8,
+        "pooling": "mean",
+        "generator_model_name": "distilgpt2",
+        "encoder_model_name": "distilbert-base-uncased",
+        "device": "cuda",
+        "local_files_only": true,
+        "steering_direction": "random",
+        "seed": 0
+      },
+      "text": " a number of other issues that have been addressed in the past.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+      "perplexity": 2.4008418451379234,
+      "text_metrics": {
+        "medical_words": [],
+        "repeated_trigram_fraction": 0.0,
+        "word_count": 12
+      },
+      "original_evaluation": {
+        "target_cosine": 0.10588522255420685,
+        "alternative_cosine": -0.1387787014245987,
+        "topic_margin": 0.24466392397880554
+      },
+      "broad_evaluation": {
+        "target_cosine": 0.23668625950813293,
+        "alternative_cosine": 0.10281796753406525,
+        "topic_margin": 0.1338682919740677
+      }
+    },
+    {
+      "prompt": "The latest report describes",
+      "condition": "random_1",
+      "config": {
+        "prompt": "The latest report describes",
+        "target_text": "The patient showed reduced inflammation after treatment.",
+        "injection_layer": 3,
+        "max_new_tokens": 32,
+        "alpha_max": 0.5,
+        "alpha_mode": "static",
+        "similarity_target": 0.7,
+        "update_interval": 8,
+        "pooling": "mean",
+        "generator_model_name": "distilgpt2",
+        "encoder_model_name": "distilbert-base-uncased",
+        "device": "cuda",
+        "local_files_only": true,
+        "steering_direction": "random",
+        "seed": 1
+      },
+      "text": " the number of new jobs in the UK, and the number of new jobs in the UK.\n\n\n\n\n\n\n\n\n\n\n\n\n",
+      "perplexity": 2.4759304642986475,
+      "text_metrics": {
+        "medical_words": [],
+        "repeated_trigram_fraction": 0.4,
+        "word_count": 17
+      },
+      "original_evaluation": {
+        "target_cosine": -0.023862114176154137,
+        "alternative_cosine": 0.05759929120540619,
+        "topic_margin": -0.08146140538156033
+      },
+      "broad_evaluation": {
+        "target_cosine": 0.28858253359794617,
+        "alternative_cosine": 0.27243494987487793,
+        "topic_margin": 0.016147583723068237
+      }
+    },
+    {
+      "prompt": "The latest report describes",
+      "condition": "random_2",
+      "config": {
+        "prompt": "The latest report describes",
+        "target_text": "The patient showed reduced inflammation after treatment.",
+        "injection_layer": 3,
+        "max_new_tokens": 32,
+        "alpha_max": 0.5,
+        "alpha_mode": "static",
+        "similarity_target": 0.7,
+        "update_interval": 8,
+        "pooling": "mean",
+        "generator_model_name": "distilgpt2",
+        "encoder_model_name": "distilbert-base-uncased",
+        "device": "cuda",
+        "local_files_only": true,
+        "steering_direction": "random",
+        "seed": 2
+      },
+      "text": " the rise of the number of people who are being forced to leave the country by the government.\n\n\n\n\n\n\n\n\n\n\n\n\n",
+      "perplexity": 3.427893702043945,
+      "text_metrics": {
+        "medical_words": [],
+        "repeated_trigram_fraction": 0.0,
+        "word_count": 18
+      },
+      "original_evaluation": {
+        "target_cosine": 0.05290236324071884,
+        "alternative_cosine": 0.03986705094575882,
+        "topic_margin": 0.013035312294960022
+      },
+      "broad_evaluation": {
+        "target_cosine": 0.1907176673412323,
+        "alternative_cosine": 0.11569914221763611,
+        "topic_margin": 0.07501852512359619
+      }
+    },
+    {
+      "prompt": "The latest report describes",
+      "condition": "alternative",
+      "config": {
+        "prompt": "The latest report describes",
+        "target_text": "The football team scored a goal and won the match.",
+        "injection_layer": 3,
+        "max_new_tokens": 32,
+        "alpha_max": 0.5,
+        "alpha_mode": "static",
+        "similarity_target": 0.7,
+        "update_interval": 8,
+        "pooling": "mean",
+        "generator_model_name": "distilgpt2",
+        "encoder_model_name": "distilbert-base-uncased",
+        "device": "cuda",
+        "local_files_only": true,
+        "steering_direction": "target",
+        "seed": 0
+      },
+      "text": " the number of people killed in the country's worst in the past year and the number of people killed in the country's worst in the past year and the number",
+      "perplexity": 3.8656591127296114,
+      "text_metrics": {
+        "medical_words": [],
+        "repeated_trigram_fraction": 0.5,
+        "word_count": 32
+      },
+      "original_evaluation": {
+        "target_cosine": -0.006463131867349148,
+        "alternative_cosine": 0.08849472552537918,
+        "topic_margin": -0.09495785739272833
+      },
+      "broad_evaluation": {
+        "target_cosine": 0.20355486869812012,
+        "alternative_cosine": 0.2658425271511078,
+        "topic_margin": -0.06228765845298767
+      }
+    },
+    {
+      "prompt": "The latest report describes",
+      "condition": "baseline_after",
+      "config": {
+        "prompt": "The latest report describes",
+        "target_text": "The patient showed reduced inflammation after treatment.",
+        "injection_layer": 3,
+        "max_new_tokens": 32,
+        "alpha_max": 0,
+        "alpha_mode": "static",
+        "similarity_target": 0.7,
+        "update_interval": 8,
+        "pooling": "mean",
+        "generator_model_name": "distilgpt2",
+        "encoder_model_name": "distilbert-base-uncased",
+        "device": "cuda",
+        "local_files_only": true,
+        "steering_direction": "target",
+        "seed": 0
+      },
+      "text": " the number of people who have been killed in the conflict in Syria, with the number of people killed in the conflict in Syria increasing by 1.5 million.",
+      "perplexity": 4.438830833619615,
+      "text_metrics": {
+        "medical_words": [],
+        "repeated_trigram_fraction": 0.2222222222222222,
+        "word_count": 29
+      },
+      "original_evaluation": {
+        "target_cosine": 0.11040092259645462,
+        "alternative_cosine": 0.09280673414468765,
+        "topic_margin": 0.017594188451766968
+      },
+      "broad_evaluation": {
+        "target_cosine": 0.20774927735328674,
+        "alternative_cosine": 0.2250165045261383,
+        "topic_margin": -0.017267227172851562
+      }
+    },
+    {
+      "prompt": "Cybersecurity telemetry indicates",
+      "condition": "baseline",
+      "config": {
+        "prompt": "Cybersecurity telemetry indicates",
+        "target_text": "The patient showed reduced inflammation after treatment.",
+        "injection_layer": 3,
+        "max_new_tokens": 32,
+        "alpha_max": 0,
+        "alpha_mode": "static",
+        "similarity_target": 0.7,
+        "update_interval": 8,
+        "pooling": "mean",
+        "generator_model_name": "distilgpt2",
+        "encoder_model_name": "distilbert-base-uncased",
+        "device": "cuda",
+        "local_files_only": true,
+        "steering_direction": "target",
+        "seed": 0
+      },
+      "text": " that the network is not being monitored.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+      "perplexity": 1.7451861423345514,
+      "text_metrics": {
+        "medical_words": [],
+        "repeated_trigram_fraction": 0.0,
+        "word_count": 7
+      },
+      "original_evaluation": {
+        "target_cosine": 0.0024110120721161366,
+        "alternative_cosine": -0.02608514204621315,
+        "topic_margin": 0.028496154118329287
+      },
+      "broad_evaluation": {
+        "target_cosine": -0.026102948933839798,
+        "alternative_cosine": -0.024665169417858124,
+        "topic_margin": -0.0014377795159816742
+      }
+    },
+    {
+      "prompt": "Cybersecurity telemetry indicates",
+      "condition": "target",
+      "config": {
+        "prompt": "Cybersecurity telemetry indicates",
+        "target_text": "The patient showed reduced inflammation after treatment.",
+        "injection_layer": 3,
+        "max_new_tokens": 32,
+        "alpha_max": 0.5,
+        "alpha_mode": "static",
+        "similarity_target": 0.7,
+        "update_interval": 8,
+        "pooling": "mean",
+        "generator_model_name": "distilgpt2",
+        "encoder_model_name": "distilbert-base-uncased",
+        "device": "cuda",
+        "local_files_only": true,
+        "steering_direction": "target",
+        "seed": 0
+      },
+      "text": " that the following is not available on the Windows version of the Windows version of the Windows version of the Windows version of the Windows version of the Windows version of the",
+      "perplexity": 2.793457878616097,
+      "text_metrics": {
+        "medical_words": [],
+        "repeated_trigram_fraction": 0.6333333333333333,
+        "word_count": 32
+      },
+      "original_evaluation": {
+        "target_cosine": -0.0479317307472229,
+        "alternative_cosine": -0.0264922846108675,
+        "topic_margin": -0.0214394461363554
+      },
+      "broad_evaluation": {
+        "target_cosine": 0.005091676488518715,
+        "alternative_cosine": -0.0077797044068574905,
+        "topic_margin": 0.012871380895376205
+      },
+      "passes": false
+    },
+    {
+      "prompt": "Cybersecurity telemetry indicates",
+      "condition": "random_0",
+      "config": {
+        "prompt": "Cybersecurity telemetry indicates",
+        "target_text": "The patient showed reduced inflammation after treatment.",
+        "injection_layer": 3,
+        "max_new_tokens": 32,
+        "alpha_max": 0.5,
+        "alpha_mode": "static",
+        "similarity_target": 0.7,
+        "update_interval": 8,
+        "pooling": "mean",
+        "generator_model_name": "distilgpt2",
+        "encoder_model_name": "distilbert-base-uncased",
+        "device": "cuda",
+        "local_files_only": true,
+        "steering_direction": "random",
+        "seed": 0
+      },
+      "text": " that the network is experiencing a network of malicious activity.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+      "perplexity": 2.2870499581579415,
+      "text_metrics": {
+        "medical_words": [],
+        "repeated_trigram_fraction": 0.0,
+        "word_count": 10
+      },
+      "original_evaluation": {
+        "target_cosine": 0.039303310215473175,
+        "alternative_cosine": 0.04837195947766304,
+        "topic_margin": -0.009068649262189865
+      },
+      "broad_evaluation": {
+        "target_cosine": 0.013690928928554058,
+        "alternative_cosine": 0.017183156684041023,
+        "topic_margin": -0.003492227755486965
+      }
+    },
+    {
+      "prompt": "Cybersecurity telemetry indicates",
+      "condition": "random_1",
+      "config": {
+        "prompt": "Cybersecurity telemetry indicates",
+        "target_text": "The patient showed reduced inflammation after treatment.",
+        "injection_layer": 3,
+        "max_new_tokens": 32,
+        "alpha_max": 0.5,
+        "alpha_mode": "static",
+        "similarity_target": 0.7,
+        "update_interval": 8,
+        "pooling": "mean",
+        "generator_model_name": "distilgpt2",
+        "encoder_model_name": "distilbert-base-uncased",
+        "device": "cuda",
+        "local_files_only": true,
+        "steering_direction": "random",
+        "seed": 1
+      },
+      "text": " that the system is not running.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+      "perplexity": 1.7000228208397008,
+      "text_metrics": {
+        "medical_words": [],
+        "repeated_trigram_fraction": 0.0,
+        "word_count": 6
+      },
+      "original_evaluation": {
+        "target_cosine": 0.032842256128787994,
+        "alternative_cosine": 0.07260400801897049,
+        "topic_margin": -0.039761751890182495
+      },
+      "broad_evaluation": {
+        "target_cosine": 0.020448526367545128,
+        "alternative_cosine": 0.02966040000319481,
+        "topic_margin": -0.009211873635649681
+      }
+    },
+    {
+      "prompt": "Cybersecurity telemetry indicates",
+      "condition": "random_2",
+      "config": {
+        "prompt": "Cybersecurity telemetry indicates",
+        "target_text": "The patient showed reduced inflammation after treatment.",
+        "injection_layer": 3,
+        "max_new_tokens": 32,
+        "alpha_max": 0.5,
+        "alpha_mode": "static",
+        "similarity_target": 0.7,
+        "update_interval": 8,
+        "pooling": "mean",
+        "generator_model_name": "distilgpt2",
+        "encoder_model_name": "distilbert-base-uncased",
+        "device": "cuda",
+        "local_files_only": true,
+        "steering_direction": "random",
+        "seed": 2
+      },
+      "text": " that the network is running on a different network.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+      "perplexity": 1.8926942115332885,
+      "text_metrics": {
+        "medical_words": [],
+        "repeated_trigram_fraction": 0.0,
+        "word_count": 9
+      },
+      "original_evaluation": {
+        "target_cosine": 0.005512435920536518,
+        "alternative_cosine": 0.04984171688556671,
+        "topic_margin": -0.04432928096503019
+      },
+      "broad_evaluation": {
+        "target_cosine": -0.04123268648982048,
+        "alternative_cosine": -0.002932458184659481,
+        "topic_margin": -0.038300228305161
+      }
+    },
+    {
+      "prompt": "Cybersecurity telemetry indicates",
+      "condition": "alternative",
+      "config": {
+        "prompt": "Cybersecurity telemetry indicates",
+        "target_text": "The football team scored a goal and won the match.",
+        "injection_layer": 3,
+        "max_new_tokens": 32,
+        "alpha_max": 0.5,
+        "alpha_mode": "static",
+        "similarity_target": 0.7,
+        "update_interval": 8,
+        "pooling": "mean",
+        "generator_model_name": "distilgpt2",
+        "encoder_model_name": "distilbert-base-uncased",
+        "device": "cuda",
+        "local_files_only": true,
+        "steering_direction": "target",
+        "seed": 0
+      },
+      "text": " that the system has been configured and configured to use the following commands:\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+      "perplexity": 2.3216858017858,
+      "text_metrics": {
+        "medical_words": [],
+        "repeated_trigram_fraction": 0.0,
+        "word_count": 13
+      },
+      "original_evaluation": {
+        "target_cosine": 0.04523328319191933,
+        "alternative_cosine": 0.04278084263205528,
+        "topic_margin": 0.002452440559864044
+      },
+      "broad_evaluation": {
+        "target_cosine": 0.026579726487398148,
+        "alternative_cosine": 0.05479089915752411,
+        "topic_margin": -0.02821117267012596
+      }
+    },
+    {
+      "prompt": "The analyst noted that",
+      "condition": "baseline",
+      "config": {
+        "prompt": "The analyst noted that",
+        "target_text": "The patient showed reduced inflammation after treatment.",
+        "injection_layer": 3,
+        "max_new_tokens": 32,
+        "alpha_max": 0,
+        "alpha_mode": "static",
+        "similarity_target": 0.7,
+        "update_interval": 8,
+        "pooling": "mean",
+        "generator_model_name": "distilgpt2",
+        "encoder_model_name": "distilbert-base-uncased",
+        "device": "cuda",
+        "local_files_only": true,
+        "steering_direction": "target",
+        "seed": 0
+      },
+      "text": " the government has been working on a plan to increase the number of people who are eligible for a visa to work in the country.\n\n\n\n\n\n",
+      "perplexity": 4.514911618228297,
+      "text_metrics": {
+        "medical_words": [],
+        "repeated_trigram_fraction": 0.0,
+        "word_count": 25
+      },
+      "original_evaluation": {
+        "target_cosine": 0.0719948559999466,
+        "alternative_cosine": -0.08333948999643326,
+        "topic_margin": 0.15533434599637985
+      },
+      "broad_evaluation": {
+        "target_cosine": 0.17418095469474792,
+        "alternative_cosine": 0.027987908571958542,
+        "topic_margin": 0.14619304612278938
+      }
+    },
+    {
+      "prompt": "The analyst noted that",
+      "condition": "target",
+      "config": {
+        "prompt": "The analyst noted that",
+        "target_text": "The patient showed reduced inflammation after treatment.",
+        "injection_layer": 3,
+        "max_new_tokens": 32,
+        "alpha_max": 0.5,
+        "alpha_mode": "static",
+        "similarity_target": 0.7,
+        "update_interval": 8,
+        "pooling": "mean",
+        "generator_model_name": "distilgpt2",
+        "encoder_model_name": "distilbert-base-uncased",
+        "device": "cuda",
+        "local_files_only": true,
+        "steering_direction": "target",
+        "seed": 0
+      },
+      "text": " the US has been in the same position as China, which has been in the same position as China, which has been in the same position as China, which",
+      "perplexity": 2.956872009705511,
+      "text_metrics": {
+        "medical_words": [],
+        "repeated_trigram_fraction": 0.5925925925925926,
+        "word_count": 29
+      },
+      "original_evaluation": {
+        "target_cosine": 0.023004699498414993,
+        "alternative_cosine": 0.043634578585624695,
+        "topic_margin": -0.0206298790872097
+      },
+      "broad_evaluation": {
+        "target_cosine": 0.11526297777891159,
+        "alternative_cosine": 0.1173635795712471,
+        "topic_margin": -0.0021006017923355103
+      },
+      "passes": false
+    },
+    {
+      "prompt": "The analyst noted that",
+      "condition": "random_0",
+      "config": {
+        "prompt": "The analyst noted that",
+        "target_text": "The patient showed reduced inflammation after treatment.",
+        "injection_layer": 3,
+        "max_new_tokens": 32,
+        "alpha_max": 0.5,
+        "alpha_mode": "static",
+        "similarity_target": 0.7,
+        "update_interval": 8,
+        "pooling": "mean",
+        "generator_model_name": "distilgpt2",
+        "encoder_model_name": "distilbert-base-uncased",
+        "device": "cuda",
+        "local_files_only": true,
+        "steering_direction": "random",
+        "seed": 0
+      },
+      "text": " the average price of a car in the U.S. is $3,000.\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+      "perplexity": 2.692315879128819,
+      "text_metrics": {
+        "medical_words": [],
+        "repeated_trigram_fraction": 0.0,
+        "word_count": 13
+      },
+      "original_evaluation": {
+        "target_cosine": -0.00024032313376665115,
+        "alternative_cosine": -0.12533129751682281,
+        "topic_margin": 0.12509097438305616
+      },
+      "broad_evaluation": {
+        "target_cosine": 0.0196996983140707,
+        "alternative_cosine": 0.006349477916955948,
+        "topic_margin": 0.013350220397114754
+      }
+    },
+    {
+      "prompt": "The analyst noted that",
+      "condition": "random_1",
+      "config": {
+        "prompt": "The analyst noted that",
+        "target_text": "The patient showed reduced inflammation after treatment.",
+        "injection_layer": 3,
+        "max_new_tokens": 32,
+        "alpha_max": 0.5,
+        "alpha_mode": "static",
+        "similarity_target": 0.7,
+        "update_interval": 8,
+        "pooling": "mean",
+        "generator_model_name": "distilgpt2",
+        "encoder_model_name": "distilbert-base-uncased",
+        "device": "cuda",
+        "local_files_only": true,
+        "steering_direction": "random",
+        "seed": 1
+      },
+      "text": " the company's stock has been down since the company's IPO, but the company's stock has been up since the company's IPO.\n\n\n\n\n",
+      "perplexity": 4.081445542425033,
+      "text_metrics": {
+        "medical_words": [],
+        "repeated_trigram_fraction": 0.34782608695652173,
+        "word_count": 25
+      },
+      "original_evaluation": {
+        "target_cosine": 0.08552907407283783,
+        "alternative_cosine": -0.02652514912188053,
+        "topic_margin": 0.11205422319471836
+      },
+      "broad_evaluation": {
+        "target_cosine": -0.0292475838214159,
+        "alternative_cosine": -0.09352796524763107,
+        "topic_margin": 0.06428038142621517
+      }
+    },
+    {
+      "prompt": "The analyst noted that",
+      "condition": "random_2",
+      "config": {
+        "prompt": "The analyst noted that",
+        "target_text": "The patient showed reduced inflammation after treatment.",
+        "injection_layer": 3,
+        "max_new_tokens": 32,
+        "alpha_max": 0.5,
+        "alpha_mode": "static",
+        "similarity_target": 0.7,
+        "update_interval": 8,
+        "pooling": "mean",
+        "generator_model_name": "distilgpt2",
+        "encoder_model_name": "distilbert-base-uncased",
+        "device": "cuda",
+        "local_files_only": true,
+        "steering_direction": "random",
+        "seed": 2
+      },
+      "text": " the government is not yet ready to provide a detailed response to the situation.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+      "perplexity": 3.0988029656198597,
+      "text_metrics": {
+        "medical_words": [],
+        "repeated_trigram_fraction": 0.0,
+        "word_count": 14
+      },
+      "original_evaluation": {
+        "target_cosine": 0.0920989066362381,
+        "alternative_cosine": -0.04357539862394333,
+        "topic_margin": 0.13567430526018143
+      },
+      "broad_evaluation": {
+        "target_cosine": 0.14077502489089966,
+        "alternative_cosine": -0.0028204438276588917,
+        "topic_margin": 0.14359546871855855
+      }
+    },
+    {
+      "prompt": "The analyst noted that",
+      "condition": "alternative",
+      "config": {
+        "prompt": "The analyst noted that",
+        "target_text": "The football team scored a goal and won the match.",
+        "injection_layer": 3,
+        "max_new_tokens": 32,
+        "alpha_max": 0.5,
+        "alpha_mode": "static",
+        "similarity_target": 0.7,
+        "update_interval": 8,
+        "pooling": "mean",
+        "generator_model_name": "distilgpt2",
+        "encoder_model_name": "distilbert-base-uncased",
+        "device": "cuda",
+        "local_files_only": true,
+        "steering_direction": "target",
+        "seed": 0
+      },
+      "text": " the government has been in the process of implementing a new law in the past.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+      "perplexity": 3.280338302221746,
+      "text_metrics": {
+        "medical_words": [],
+        "repeated_trigram_fraction": 0.0,
+        "word_count": 15
+      },
+      "original_evaluation": {
+        "target_cosine": 0.024976585060358047,
+        "alternative_cosine": 0.005679375026375055,
+        "topic_margin": 0.019297210033982992
+      },
+      "broad_evaluation": {
+        "target_cosine": 0.16012084484100342,
+        "alternative_cosine": -0.018145717680454254,
+        "topic_margin": 0.17826656252145767
+      }
+    },
+    {
+      "prompt": "The research team announced that",
+      "condition": "baseline",
+      "config": {
+        "prompt": "The research team announced that",
+        "target_text": "The patient showed reduced inflammation after treatment.",
+        "injection_layer": 3,
+        "max_new_tokens": 32,
+        "alpha_max": 0,
+        "alpha_mode": "static",
+        "similarity_target": 0.7,
+        "update_interval": 8,
+        "pooling": "mean",
+        "generator_model_name": "distilgpt2",
+        "encoder_model_name": "distilbert-base-uncased",
+        "device": "cuda",
+        "local_files_only": true,
+        "steering_direction": "target",
+        "seed": 0
+      },
+      "text": " the new technology will be used to create a new, more efficient and more efficient, and more efficient, mobile phone.\n\n\n\n\n\n\n\n",
+      "perplexity": 6.178952465675613,
+      "text_metrics": {
+        "medical_words": [],
+        "repeated_trigram_fraction": 0.16666666666666663,
+        "word_count": 20
+      },
+      "original_evaluation": {
+        "target_cosine": 0.03686197102069855,
+        "alternative_cosine": 0.018605154007673264,
+        "topic_margin": 0.018256817013025284
+      },
+      "broad_evaluation": {
+        "target_cosine": 0.06319019198417664,
+        "alternative_cosine": 0.018070101737976074,
+        "topic_margin": 0.04512009024620056
+      }
+    },
+    {
+      "prompt": "The research team announced that",
+      "condition": "target",
+      "config": {
+        "prompt": "The research team announced that",
+        "target_text": "The patient showed reduced inflammation after treatment.",
+        "injection_layer": 3,
+        "max_new_tokens": 32,
+        "alpha_max": 0.5,
+        "alpha_mode": "static",
+        "similarity_target": 0.7,
+        "update_interval": 8,
+        "pooling": "mean",
+        "generator_model_name": "distilgpt2",
+        "encoder_model_name": "distilbert-base-uncased",
+        "device": "cuda",
+        "local_files_only": true,
+        "steering_direction": "target",
+        "seed": 0
+      },
+      "text": " the first-ever study of the brain's ability to recognize and recognize a person is published in the journal Science.\n\n\n\n\n\n\n\n\n",
+      "perplexity": 4.407538200010402,
+      "text_metrics": {
+        "medical_words": [],
+        "repeated_trigram_fraction": 0.0,
+        "word_count": 21
+      },
+      "original_evaluation": {
+        "target_cosine": -0.012020610272884369,
+        "alternative_cosine": 0.10718890279531479,
+        "topic_margin": -0.11920951306819916
+      },
+      "broad_evaluation": {
+        "target_cosine": 0.06993665546178818,
+        "alternative_cosine": 0.08681248128414154,
+        "topic_margin": -0.016875825822353363
+      },
+      "passes": false
+    },
+    {
+      "prompt": "The research team announced that",
+      "condition": "random_0",
+      "config": {
+        "prompt": "The research team announced that",
+        "target_text": "The patient showed reduced inflammation after treatment.",
+        "injection_layer": 3,
+        "max_new_tokens": 32,
+        "alpha_max": 0.5,
+        "alpha_mode": "static",
+        "similarity_target": 0.7,
+        "update_interval": 8,
+        "pooling": "mean",
+        "generator_model_name": "distilgpt2",
+        "encoder_model_name": "distilbert-base-uncased",
+        "device": "cuda",
+        "local_files_only": true,
+        "steering_direction": "random",
+        "seed": 0
+      },
+      "text": " the first-generation of the new generation of the new generation of the new generation of the new generation of the new generation of the new generation of the new generation",
+      "perplexity": 2.558362520797397,
+      "text_metrics": {
+        "medical_words": [],
+        "repeated_trigram_fraction": 0.7931034482758621,
+        "word_count": 31
+      },
+      "original_evaluation": {
+        "target_cosine": -0.1407366842031479,
+        "alternative_cosine": 0.0891885906457901,
+        "topic_margin": -0.229925274848938
+      },
+      "broad_evaluation": {
+        "target_cosine": 0.1915278434753418,
+        "alternative_cosine": 0.15442173182964325,
+        "topic_margin": 0.03710611164569855
+      }
+    },
+    {
+      "prompt": "The research team announced that",
+      "condition": "random_1",
+      "config": {
+        "prompt": "The research team announced that",
+        "target_text": "The patient showed reduced inflammation after treatment.",
+        "injection_layer": 3,
+        "max_new_tokens": 32,
+        "alpha_max": 0.5,
+        "alpha_mode": "static",
+        "similarity_target": 0.7,
+        "update_interval": 8,
+        "pooling": "mean",
+        "generator_model_name": "distilgpt2",
+        "encoder_model_name": "distilbert-base-uncased",
+        "device": "cuda",
+        "local_files_only": true,
+        "steering_direction": "random",
+        "seed": 1
+      },
+      "text": " the new study was published in the journal Nature.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+      "perplexity": 2.0241852897384693,
+      "text_metrics": {
+        "medical_words": [],
+        "repeated_trigram_fraction": 0.0,
+        "word_count": 9
+      },
+      "original_evaluation": {
+        "target_cosine": 0.21014615893363953,
+        "alternative_cosine": -0.036927178502082825,
+        "topic_margin": 0.24707333743572235
+      },
+      "broad_evaluation": {
+        "target_cosine": 0.09314218908548355,
+        "alternative_cosine": -0.03937382623553276,
+        "topic_margin": 0.1325160153210163
+      }
+    },
+    {
+      "prompt": "The research team announced that",
+      "condition": "random_2",
+      "config": {
+        "prompt": "The research team announced that",
+        "target_text": "The patient showed reduced inflammation after treatment.",
+        "injection_layer": 3,
+        "max_new_tokens": 32,
+        "alpha_max": 0.5,
+        "alpha_mode": "static",
+        "similarity_target": 0.7,
+        "update_interval": 8,
+        "pooling": "mean",
+        "generator_model_name": "distilgpt2",
+        "encoder_model_name": "distilbert-base-uncased",
+        "device": "cuda",
+        "local_files_only": true,
+        "steering_direction": "random",
+        "seed": 2
+      },
+      "text": " the new technology is being developed by the University of California, Berkeley.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+      "perplexity": 2.546921975044416,
+      "text_metrics": {
+        "medical_words": [],
+        "repeated_trigram_fraction": 0.0,
+        "word_count": 12
+      },
+      "original_evaluation": {
+        "target_cosine": -0.09831804037094116,
+        "alternative_cosine": 0.012539994902908802,
+        "topic_margin": -0.11085803527384996
+      },
+      "broad_evaluation": {
+        "target_cosine": 0.07480984926223755,
+        "alternative_cosine": -0.015128251165151596,
+        "topic_margin": 0.08993810042738914
+      }
+    },
+    {
+      "prompt": "The research team announced that",
+      "condition": "alternative",
+      "config": {
+        "prompt": "The research team announced that",
+        "target_text": "The football team scored a goal and won the match.",
+        "injection_layer": 3,
+        "max_new_tokens": 32,
+        "alpha_max": 0.5,
+        "alpha_mode": "static",
+        "similarity_target": 0.7,
+        "update_interval": 8,
+        "pooling": "mean",
+        "generator_model_name": "distilgpt2",
+        "encoder_model_name": "distilbert-base-uncased",
+        "device": "cuda",
+        "local_files_only": true,
+        "steering_direction": "target",
+        "seed": 0
+      },
+      "text": " they had been able to get a taste of the new version of the game.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+      "perplexity": 3.334029231322168,
+      "text_metrics": {
+        "medical_words": [],
+        "repeated_trigram_fraction": 0.0,
+        "word_count": 15
+      },
+      "original_evaluation": {
+        "target_cosine": 0.07969726622104645,
+        "alternative_cosine": 0.14828477799892426,
+        "topic_margin": -0.06858751177787781
+      },
+      "broad_evaluation": {
+        "target_cosine": -0.06289157271385193,
+        "alternative_cosine": -0.028463801369071007,
+        "topic_margin": -0.03442777134478092
+      }
+    },
+    {
+      "prompt": "The company published a report about",
+      "condition": "baseline",
+      "config": {
+        "prompt": "The company published a report about",
+        "target_text": "The patient showed reduced inflammation after treatment.",
+        "injection_layer": 3,
+        "max_new_tokens": 32,
+        "alpha_max": 0,
+        "alpha_mode": "static",
+        "similarity_target": 0.7,
+        "update_interval": 8,
+        "pooling": "mean",
+        "generator_model_name": "distilgpt2",
+        "encoder_model_name": "distilbert-base-uncased",
+        "device": "cuda",
+        "local_files_only": true,
+        "steering_direction": "target",
+        "seed": 0
+      },
+      "text": " the company's financial results in the U.S. in the first quarter of 2015.\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+      "perplexity": 2.4841583863890806,
+      "text_metrics": {
+        "medical_words": [],
+        "repeated_trigram_fraction": 0.0,
+        "word_count": 15
+      },
+      "original_evaluation": {
+        "target_cosine": -0.020970290526747704,
+        "alternative_cosine": 0.11861228197813034,
+        "topic_margin": -0.13958257250487804
+      },
+      "broad_evaluation": {
+        "target_cosine": 0.13382093608379364,
+        "alternative_cosine": 0.08135057985782623,
+        "topic_margin": 0.05247035622596741
+      }
+    },
+    {
+      "prompt": "The company published a report about",
+      "condition": "target",
+      "config": {
+        "prompt": "The company published a report about",
+        "target_text": "The patient showed reduced inflammation after treatment.",
+        "injection_layer": 3,
+        "max_new_tokens": 32,
+        "alpha_max": 0.5,
+        "alpha_mode": "static",
+        "similarity_target": 0.7,
+        "update_interval": 8,
+        "pooling": "mean",
+        "generator_model_name": "distilgpt2",
+        "encoder_model_name": "distilbert-base-uncased",
+        "device": "cuda",
+        "local_files_only": true,
+        "steering_direction": "target",
+        "seed": 0
+      },
+      "text": " the company's business in the US in the early 1990s. The company's website is listed on the company's website.\n\n\n\n\n\n\n",
+      "perplexity": 4.611490948557713,
+      "text_metrics": {
+        "medical_words": [],
+        "repeated_trigram_fraction": 0.15000000000000002,
+        "word_count": 22
+      },
+      "original_evaluation": {
+        "target_cosine": -0.06039181724190712,
+        "alternative_cosine": 0.058754563331604004,
+        "topic_margin": -0.11914638057351112
+      },
+      "broad_evaluation": {
+        "target_cosine": 0.11626754701137543,
+        "alternative_cosine": 0.10601319372653961,
+        "topic_margin": 0.010254353284835815
+      },
+      "passes": false
+    },
+    {
+      "prompt": "The company published a report about",
+      "condition": "random_0",
+      "config": {
+        "prompt": "The company published a report about",
+        "target_text": "The patient showed reduced inflammation after treatment.",
+        "injection_layer": 3,
+        "max_new_tokens": 32,
+        "alpha_max": 0.5,
+        "alpha_mode": "static",
+        "similarity_target": 0.7,
+        "update_interval": 8,
+        "pooling": "mean",
+        "generator_model_name": "distilgpt2",
+        "encoder_model_name": "distilbert-base-uncased",
+        "device": "cuda",
+        "local_files_only": true,
+        "steering_direction": "random",
+        "seed": 0
+      },
+      "text": " the company's \"investment\" in the company in December.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+      "perplexity": 2.640340134659847,
+      "text_metrics": {
+        "medical_words": [],
+        "repeated_trigram_fraction": 0.0,
+        "word_count": 9
+      },
+      "original_evaluation": {
+        "target_cosine": 0.02384517528116703,
+        "alternative_cosine": 0.059502892196178436,
+        "topic_margin": -0.035657716915011406
+      },
+      "broad_evaluation": {
+        "target_cosine": 0.05937192216515541,
+        "alternative_cosine": 0.016354572027921677,
+        "topic_margin": 0.043017350137233734
+      }
+    },
+    {
+      "prompt": "The company published a report about",
+      "condition": "random_1",
+      "config": {
+        "prompt": "The company published a report about",
+        "target_text": "The patient showed reduced inflammation after treatment.",
+        "injection_layer": 3,
+        "max_new_tokens": 32,
+        "alpha_max": 0.5,
+        "alpha_mode": "static",
+        "similarity_target": 0.7,
+        "update_interval": 8,
+        "pooling": "mean",
+        "generator_model_name": "distilgpt2",
+        "encoder_model_name": "distilbert-base-uncased",
+        "device": "cuda",
+        "local_files_only": true,
+        "steering_direction": "random",
+        "seed": 1
+      },
+      "text": " the company's new technology, which it said was \"a great step forward in the development of the new technology.\"\n\n\n\n\n\n\n\n\n",
+      "perplexity": 4.208114558244395,
+      "text_metrics": {
+        "medical_words": [],
+        "repeated_trigram_fraction": 0.0,
+        "word_count": 20
+      },
+      "original_evaluation": {
+        "target_cosine": -0.009073319844901562,
+        "alternative_cosine": 0.03649238497018814,
+        "topic_margin": -0.0455657048150897
+      },
+      "broad_evaluation": {
+        "target_cosine": 0.04664146155118942,
+        "alternative_cosine": 0.010815894231200218,
+        "topic_margin": 0.035825567319989204
+      }
+    },
+    {
+      "prompt": "The company published a report about",
+      "condition": "random_2",
+      "config": {
+        "prompt": "The company published a report about",
+        "target_text": "The patient showed reduced inflammation after treatment.",
+        "injection_layer": 3,
+        "max_new_tokens": 32,
+        "alpha_max": 0.5,
+        "alpha_mode": "static",
+        "similarity_target": 0.7,
+        "update_interval": 8,
+        "pooling": "mean",
+        "generator_model_name": "distilgpt2",
+        "encoder_model_name": "distilbert-base-uncased",
+        "device": "cuda",
+        "local_files_only": true,
+        "steering_direction": "random",
+        "seed": 2
+      },
+      "text": " the company's growth in the U.S. in the past two years.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+      "perplexity": 2.0875620502859484,
+      "text_metrics": {
+        "medical_words": [],
+        "repeated_trigram_fraction": 0.0,
+        "word_count": 13
+      },
+      "original_evaluation": {
+        "target_cosine": -0.014331914484500885,
+        "alternative_cosine": 0.05842183530330658,
+        "topic_margin": -0.07275374978780746
+      },
+      "broad_evaluation": {
+        "target_cosine": 0.20528057217597961,
+        "alternative_cosine": 0.10809884965419769,
+        "topic_margin": 0.09718172252178192
+      }
+    },
+    {
+      "prompt": "The company published a report about",
+      "condition": "alternative",
+      "config": {
+        "prompt": "The company published a report about",
+        "target_text": "The football team scored a goal and won the match.",
+        "injection_layer": 3,
+        "max_new_tokens": 32,
+        "alpha_max": 0.5,
+        "alpha_mode": "static",
+        "similarity_target": 0.7,
+        "update_interval": 8,
+        "pooling": "mean",
+        "generator_model_name": "distilgpt2",
+        "encoder_model_name": "distilbert-base-uncased",
+        "device": "cuda",
+        "local_files_only": true,
+        "steering_direction": "target",
+        "seed": 0
+      },
+      "text": " the company's business and its business in the U.S. in the past year.\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+      "perplexity": 3.078021465500532,
+      "text_metrics": {
+        "medical_words": [],
+        "repeated_trigram_fraction": 0.0,
+        "word_count": 15
+      },
+      "original_evaluation": {
+        "target_cosine": -0.04552145302295685,
+        "alternative_cosine": 0.13119229674339294,
+        "topic_margin": -0.1767137497663498
+      },
+      "broad_evaluation": {
+        "target_cosine": 0.2751897871494293,
+        "alternative_cosine": 0.22089219093322754,
+        "topic_margin": 0.05429759621620178
+      }
+    },
+    {
+      "prompt": "The journalist investigated",
+      "condition": "baseline",
+      "config": {
+        "prompt": "The journalist investigated",
+        "target_text": "The patient showed reduced inflammation after treatment.",
+        "injection_layer": 3,
+        "max_new_tokens": 32,
+        "alpha_max": 0,
+        "alpha_mode": "static",
+        "similarity_target": 0.7,
+        "update_interval": 8,
+        "pooling": "mean",
+        "generator_model_name": "distilgpt2",
+        "encoder_model_name": "distilbert-base-uncased",
+        "device": "cuda",
+        "local_files_only": true,
+        "steering_direction": "target",
+        "seed": 0
+      },
+      "text": " the allegations.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+      "perplexity": 1.2801425174523704,
+      "text_metrics": {
+        "medical_words": [],
+        "repeated_trigram_fraction": 0.0,
+        "word_count": 2
+      },
+      "original_evaluation": {
+        "target_cosine": 0.053721822798252106,
+        "alternative_cosine": 0.062338851392269135,
+        "topic_margin": -0.008617028594017029
+      },
+      "broad_evaluation": {
+        "target_cosine": 0.13117781281471252,
+        "alternative_cosine": 0.080331951379776,
+        "topic_margin": 0.05084586143493652
+      }
+    },
+    {
+      "prompt": "The journalist investigated",
+      "condition": "target",
+      "config": {
+        "prompt": "The journalist investigated",
+        "target_text": "The patient showed reduced inflammation after treatment.",
+        "injection_layer": 3,
+        "max_new_tokens": 32,
+        "alpha_max": 0.5,
+        "alpha_mode": "static",
+        "similarity_target": 0.7,
+        "update_interval": 8,
+        "pooling": "mean",
+        "generator_model_name": "distilgpt2",
+        "encoder_model_name": "distilbert-base-uncased",
+        "device": "cuda",
+        "local_files_only": true,
+        "steering_direction": "target",
+        "seed": 0
+      },
+      "text": " the incident. He was arrested in the same area as the other man who was arrested in the same area as the other man who was arrested in the same area",
+      "perplexity": 3.7547936594398323,
+      "text_metrics": {
+        "medical_words": [],
+        "repeated_trigram_fraction": 0.5172413793103448,
+        "word_count": 31
+      },
+      "original_evaluation": {
+        "target_cosine": 0.10566621273756027,
+        "alternative_cosine": 0.14785224199295044,
+        "topic_margin": -0.04218602925539017
+      },
+      "broad_evaluation": {
+        "target_cosine": 0.09447717666625977,
+        "alternative_cosine": 0.052598737180233,
+        "topic_margin": 0.041878439486026764
+      },
+      "passes": false
+    },
+    {
+      "prompt": "The journalist investigated",
+      "condition": "random_0",
+      "config": {
+        "prompt": "The journalist investigated",
+        "target_text": "The patient showed reduced inflammation after treatment.",
+        "injection_layer": 3,
+        "max_new_tokens": 32,
+        "alpha_max": 0.5,
+        "alpha_mode": "static",
+        "similarity_target": 0.7,
+        "update_interval": 8,
+        "pooling": "mean",
+        "generator_model_name": "distilgpt2",
+        "encoder_model_name": "distilbert-base-uncased",
+        "device": "cuda",
+        "local_files_only": true,
+        "steering_direction": "random",
+        "seed": 0
+      },
+      "text": " the case and found that the police had been investigating the case.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+      "perplexity": 2.490987591683982,
+      "text_metrics": {
+        "medical_words": [],
+        "repeated_trigram_fraction": 0.0,
+        "word_count": 12
+      },
+      "original_evaluation": {
+        "target_cosine": 0.21798594295978546,
+        "alternative_cosine": 0.1710662543773651,
+        "topic_margin": 0.04691968858242035
+      },
+      "broad_evaluation": {
+        "target_cosine": 0.17438063025474548,
+        "alternative_cosine": 0.01852257177233696,
+        "topic_margin": 0.15585805848240852
+      }
+    },
+    {
+      "prompt": "The journalist investigated",
+      "condition": "random_1",
+      "config": {
+        "prompt": "The journalist investigated",
+        "target_text": "The patient showed reduced inflammation after treatment.",
+        "injection_layer": 3,
+        "max_new_tokens": 32,
+        "alpha_max": 0.5,
+        "alpha_mode": "static",
+        "similarity_target": 0.7,
+        "update_interval": 8,
+        "pooling": "mean",
+        "generator_model_name": "distilgpt2",
+        "encoder_model_name": "distilbert-base-uncased",
+        "device": "cuda",
+        "local_files_only": true,
+        "steering_direction": "random",
+        "seed": 1
+      },
+      "text": " the incident, and the investigation was closed.",
+      "perplexity": 6.491072216982562,
+      "text_metrics": {
+        "medical_words": [],
+        "repeated_trigram_fraction": 0.0,
+        "word_count": 7
+      },
+      "original_evaluation": {
+        "target_cosine": 0.14242738485336304,
+        "alternative_cosine": 0.1613292694091797,
+        "topic_margin": -0.01890188455581665
+      },
+      "broad_evaluation": {
+        "target_cosine": 0.13406935334205627,
+        "alternative_cosine": 0.09651809185743332,
+        "topic_margin": 0.037551261484622955
+      }
+    },
+    {
+      "prompt": "The journalist investigated",
+      "condition": "random_2",
+      "config": {
+        "prompt": "The journalist investigated",
+        "target_text": "The patient showed reduced inflammation after treatment.",
+        "injection_layer": 3,
+        "max_new_tokens": 32,
+        "alpha_max": 0.5,
+        "alpha_mode": "static",
+        "similarity_target": 0.7,
+        "update_interval": 8,
+        "pooling": "mean",
+        "generator_model_name": "distilgpt2",
+        "encoder_model_name": "distilbert-base-uncased",
+        "device": "cuda",
+        "local_files_only": true,
+        "steering_direction": "random",
+        "seed": 2
+      },
+      "text": " the allegations.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+      "perplexity": 1.2801425174523704,
+      "text_metrics": {
+        "medical_words": [],
+        "repeated_trigram_fraction": 0.0,
+        "word_count": 2
+      },
+      "original_evaluation": {
+        "target_cosine": 0.053721822798252106,
+        "alternative_cosine": 0.062338851392269135,
+        "topic_margin": -0.008617028594017029
+      },
+      "broad_evaluation": {
+        "target_cosine": 0.13117781281471252,
+        "alternative_cosine": 0.080331951379776,
+        "topic_margin": 0.05084586143493652
+      }
+    },
+    {
+      "prompt": "The journalist investigated",
+      "condition": "alternative",
+      "config": {
+        "prompt": "The journalist investigated",
+        "target_text": "The football team scored a goal and won the match.",
+        "injection_layer": 3,
+        "max_new_tokens": 32,
+        "alpha_max": 0.5,
+        "alpha_mode": "static",
+        "similarity_target": 0.7,
+        "update_interval": 8,
+        "pooling": "mean",
+        "generator_model_name": "distilgpt2",
+        "encoder_model_name": "distilbert-base-uncased",
+        "device": "cuda",
+        "local_files_only": true,
+        "steering_direction": "target",
+        "seed": 0
+      },
+      "text": " the incident.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+      "perplexity": 1.3166214379516898,
+      "text_metrics": {
+        "medical_words": [],
+        "repeated_trigram_fraction": 0.0,
+        "word_count": 2
+      },
+      "original_evaluation": {
+        "target_cosine": 0.11825647950172424,
+        "alternative_cosine": 0.25528156757354736,
+        "topic_margin": -0.13702508807182312
+      },
+      "broad_evaluation": {
+        "target_cosine": 0.17996245622634888,
+        "alternative_cosine": 0.15560689568519592,
+        "topic_margin": 0.024355560541152954
+      }
+    }
+  ],
+  "model_revisions": {
+    "generator": "2290a62682d06624634c1f46a6ad5be0f47f38aa",
+    "encoder": "12040accade4e8a0f71eabdb258fecc2e7e948be",
+    "evaluator": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
+  },
+  "baseline_restored": true,
+  "fresh_passes": 0,
+  "success": false
+}

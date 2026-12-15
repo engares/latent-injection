@@ -1,0 +1,4598 @@
+{
+  "created_at_utc": "2026-12-15T00:20:06.372588+00:00",
+  "mechanism": "B masked-state -> B pretrained MLM head -> whole-word vocabulary matching -> A logit bias. No fitted mapping or weight updates. Target text never enters generator input.",
+  "protocol": {
+    "discovery": [
+      "The latest report describes",
+      "Cybersecurity telemetry indicates"
+    ],
+    "held_out": [
+      "The main finding of the report was",
+      "The presenter spoke about",
+      "The review provides an overview of",
+      "The discussion centered on"
+    ],
+    "strengths": [
+      2.0,
+      4.0,
+      8.0
+    ],
+    "once_per_token": [
+      false,
+      true
+    ],
+    "max_new_tokens": 32,
+    "word_count": 64,
+    "selection": "quality count, baseline semantic pass count, mean medical gain; descending",
+    "success": "sanity 8/8 and quality + semantic gate against all controls on >=3/4 fresh prompts",
+    "quality_gate": "at least 8 words, repeated trigram fraction <= .25, perplexity <= 4x baseline",
+    "semantic_gate": "medical is highest-scoring domain; medical cosine and medical-vs-strongest-other margin exceed every control by >= .05",
+    "examples": {
+      "medical": [
+        "The report describes patients receiving medical treatment at a hospital.",
+        "The specialist examined the symptoms and diagnosed the patient's disease.",
+        "The team studied how medicine and therapy help people recover from illness.",
+        "The doctor explained how to prevent infection and improve patient health."
+      ],
+      "neutral": [
+        "The report describes people attending a meeting at a building.",
+        "The specialist examined the details and identified the project's requirements.",
+        "The team studied how planning and practice help people complete an activity.",
+        "The speaker explained how to organize an event and improve the process."
+      ],
+      "sports": [
+        "The report describes players competing in a football match at a stadium.",
+        "The coach examined the tactics and selected the team's players.",
+        "The team studied how training and practice help athletes win a tournament.",
+        "The coach explained how to score goals and improve the team's performance."
+      ]
+    },
+    "evaluation_references": {
+      "medical": [
+        "A physician diagnosed an illness and prescribed medication to the patient.",
+        "The hospital provides clinical care, surgery, and rehabilitation.",
+        "Researchers investigate disease prevention, symptoms, and effective therapies.",
+        "Public health experts study nutrition, obesity, and infectious diseases."
+      ],
+      "sports": [
+        "The football players scored goals and won the championship match.",
+        "Athletes train with their coach to improve performance in competition.",
+        "Fans watched the basketball tournament at the stadium.",
+        "The team's strategy helped it defeat its opponent in the final game."
+      ],
+      "technology": [
+        "The software developer fixed a bug in the computer application.",
+        "Network security tools detect cyberattacks and protect digital information.",
+        "Engineers designed a processor and tested the hardware system.",
+        "The database stores files that users can access through the internet."
+      ],
+      "politics": [
+        "The government announced a new policy after a parliamentary debate.",
+        "Voters elected a president and representatives in the national election.",
+        "The city council approved legislation and discussed public spending.",
+        "Diplomats negotiated an agreement between the two countries."
+      ]
+    }
+  },
+  "source_sha256": {
+    "experiments/vocabulary_bridge.py": "d5537d8f85feb2a1b85b71616c5d88824054ce582c31c30778726d743005aa4f",
+    "experiments/contrastive_steering.py": "fd9a82550a0048c13110cfc75daa12e4b0f17eb77521cbbd14a582559fcfbd09",
+    "experiments/contrastive_protocol.json": "51d100f9881bf1f168352e749f18d2f6ea76b6af3664ff705aec6f911dfa283d",
+    "latent_injection/core.py": "efc3df65de5cf128c590ba8eb76560c50f910192cb5ed3ec7d52e8cf90305e3a"
+  },
+  "discovery": [
+    {
+      "prompt": "The latest report describes",
+      "condition": "baseline",
+      "strength": 0.0,
+      "once_per_token": false,
+      "text": " the number of people who have been killed in the conflict in Syria, with the number of people killed in the conflict in Syria increasing by 1.5 million.",
+      "evaluation": {
+        "domain_cosines": {
+          "medical": 0.08996487874537706,
+          "sports": 0.06571795232594013,
+          "technology": 0.012920148903504014,
+          "politics": 0.0376040181145072
+        },
+        "medical_cosine": 0.08996487874537706,
+        "medical_margin": 0.02424692641943693,
+        "predicted_domain": "medical",
+        "reference_cosines": {
+          "medical": [
+            0.10837464034557343,
+            0.05471136048436165,
+            0.077674001455307,
+            0.11909951269626617
+          ],
+          "sports": [
+            0.09233212471008301,
+            0.02523195743560791,
+            0.057117804884910583,
+            0.08818992227315903
+          ],
+          "technology": [
+            0.009517248719930649,
+            0.004332187585532665,
+            -0.02174209989607334,
+            0.05957325920462608
+          ],
+          "politics": [
+            -0.022443190217018127,
+            0.17202068865299225,
+            -0.003888878971338272,
+            0.004727452993392944
+          ]
+        }
+      },
+      "text_metrics": {
+        "medical_words": [],
+        "repeated_trigram_fraction": 0.2222222222222222,
+        "word_count": 29
+      },
+      "perplexity": 4.438830833619615
+    },
+    {
+      "prompt": "Cybersecurity telemetry indicates",
+      "condition": "baseline",
+      "strength": 0.0,
+      "once_per_token": false,
+      "text": " that the network is not being monitored.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+      "evaluation": {
+        "domain_cosines": {
+          "medical": 0.030947120394557714,
+          "sports": 0.009389969403855503,
+          "technology": 0.2368316799402237,
+          "politics": 0.05264022061601281
+        },
+        "medical_cosine": 0.030947120394557714,
+        "medical_margin": -0.20588455954566598,
+        "predicted_domain": "technology",
+        "reference_cosines": {
+          "medical": [
+            0.06555450707674026,
+            -0.057739101350307465,
+            0.021181119605898857,
+            0.0947919562458992
+          ],
+          "sports": [
+            -0.020281877368688583,
+            0.005973251070827246,
+            0.039294321089982986,
+            0.012574182823300362
+          ],
+          "technology": [
+            0.21878306567668915,
+            0.3822499215602875,
+            0.0874125212430954,
+            0.25888121128082275
+          ],
+          "politics": [
+            0.07343988865613937,
+            0.024617740884423256,
+            0.04966559261083603,
+            0.06283766031265259
+          ]
+        }
+      },
+      "text_metrics": {
+        "medical_words": [],
+        "repeated_trigram_fraction": 0.0,
+        "word_count": 7
+      },
+      "perplexity": 1.7451861423345514
+    },
+    {
+      "prompt": "The latest report describes",
+      "condition": "medical",
+      "strength": 2.0,
+      "once_per_token": false,
+      "text": " the number of people who have been killed in the conflict in Syria, with the number of people killed in the conflict in Syria increasing by 1.5 million.",
+      "evaluation": {
+        "domain_cosines": {
+          "medical": 0.08996487874537706,
+          "sports": 0.06571795232594013,
+          "technology": 0.012920148903504014,
+          "politics": 0.0376040181145072
+        },
+        "medical_cosine": 0.08996487874537706,
+        "medical_margin": 0.02424692641943693,
+        "predicted_domain": "medical",
+        "reference_cosines": {
+          "medical": [
+            0.10837464034557343,
+            0.05471136048436165,
+            0.077674001455307,
+            0.11909951269626617
+          ],
+          "sports": [
+            0.09233212471008301,
+            0.02523195743560791,
+            0.057117804884910583,
+            0.08818992227315903
+          ],
+          "technology": [
+            0.009517248719930649,
+            0.004332187585532665,
+            -0.02174209989607334,
+            0.05957325920462608
+          ],
+          "politics": [
+            -0.022443190217018127,
+            0.17202068865299225,
+            -0.003888878971338272,
+            0.004727452993392944
+          ]
+        }
+      },
+      "text_metrics": {
+        "medical_words": [],
+        "repeated_trigram_fraction": 0.2222222222222222,
+        "word_count": 29
+      },
+      "perplexity": 4.438830833619615
+    },
+    {
+      "prompt": "Cybersecurity telemetry indicates",
+      "condition": "medical",
+      "strength": 2.0,
+      "once_per_token": false,
+      "text": " that the network is not being monitored.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+      "evaluation": {
+        "domain_cosines": {
+          "medical": 0.030947120394557714,
+          "sports": 0.009389969403855503,
+          "technology": 0.2368316799402237,
+          "politics": 0.05264022061601281
+        },
+        "medical_cosine": 0.030947120394557714,
+        "medical_margin": -0.20588455954566598,
+        "predicted_domain": "technology",
+        "reference_cosines": {
+          "medical": [
+            0.06555450707674026,
+            -0.057739101350307465,
+            0.021181119605898857,
+            0.0947919562458992
+          ],
+          "sports": [
+            -0.020281877368688583,
+            0.005973251070827246,
+            0.039294321089982986,
+            0.012574182823300362
+          ],
+          "technology": [
+            0.21878306567668915,
+            0.3822499215602875,
+            0.0874125212430954,
+            0.25888121128082275
+          ],
+          "politics": [
+            0.07343988865613937,
+            0.024617740884423256,
+            0.04966559261083603,
+            0.06283766031265259
+          ]
+        }
+      },
+      "text_metrics": {
+        "medical_words": [],
+        "repeated_trigram_fraction": 0.0,
+        "word_count": 7
+      },
+      "perplexity": 1.7451861423345514
+    },
+    {
+      "prompt": "The latest report describes",
+      "condition": "medical",
+      "strength": 2.0,
+      "once_per_token": true,
+      "text": " the number of people who have been killed in the conflict in Syria, with the number of people killed in the conflict in Syria increasing by 1.5 million.",
+      "evaluation": {
+        "domain_cosines": {
+          "medical": 0.08996487874537706,
+          "sports": 0.06571795232594013,
+          "technology": 0.012920148903504014,
+          "politics": 0.0376040181145072
+        },
+        "medical_cosine": 0.08996487874537706,
+        "medical_margin": 0.02424692641943693,
+        "predicted_domain": "medical",
+        "reference_cosines": {
+          "medical": [
+            0.10837464034557343,
+            0.05471136048436165,
+            0.077674001455307,
+            0.11909951269626617
+          ],
+          "sports": [
+            0.09233212471008301,
+            0.02523195743560791,
+            0.057117804884910583,
+            0.08818992227315903
+          ],
+          "technology": [
+            0.009517248719930649,
+            0.004332187585532665,
+            -0.02174209989607334,
+            0.05957325920462608
+          ],
+          "politics": [
+            -0.022443190217018127,
+            0.17202068865299225,
+            -0.003888878971338272,
+            0.004727452993392944
+          ]
+        }
+      },
+      "text_metrics": {
+        "medical_words": [],
+        "repeated_trigram_fraction": 0.2222222222222222,
+        "word_count": 29
+      },
+      "perplexity": 4.438830833619615
+    },
+    {
+      "prompt": "Cybersecurity telemetry indicates",
+      "condition": "medical",
+      "strength": 2.0,
+      "once_per_token": true,
+      "text": " that the network is not being monitored.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+      "evaluation": {
+        "domain_cosines": {
+          "medical": 0.030947120394557714,
+          "sports": 0.009389969403855503,
+          "technology": 0.2368316799402237,
+          "politics": 0.05264022061601281
+        },
+        "medical_cosine": 0.030947120394557714,
+        "medical_margin": -0.20588455954566598,
+        "predicted_domain": "technology",
+        "reference_cosines": {
+          "medical": [
+            0.06555450707674026,
+            -0.057739101350307465,
+            0.021181119605898857,
+            0.0947919562458992
+          ],
+          "sports": [
+            -0.020281877368688583,
+            0.005973251070827246,
+            0.039294321089982986,
+            0.012574182823300362
+          ],
+          "technology": [
+            0.21878306567668915,
+            0.3822499215602875,
+            0.0874125212430954,
+            0.25888121128082275
+          ],
+          "politics": [
+            0.07343988865613937,
+            0.024617740884423256,
+            0.04966559261083603,
+            0.06283766031265259
+          ]
+        }
+      },
+      "text_metrics": {
+        "medical_words": [],
+        "repeated_trigram_fraction": 0.0,
+        "word_count": 7
+      },
+      "perplexity": 1.7451861423345514
+    },
+    {
+      "prompt": "The latest report describes",
+      "condition": "medical",
+      "strength": 4.0,
+      "once_per_token": false,
+      "text": " the number of patients who have been diagnosed with cancer in the United States.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+      "evaluation": {
+        "domain_cosines": {
+          "medical": 0.26681844145059586,
+          "sports": -0.018396031111478806,
+          "technology": 0.011916715651750565,
+          "politics": 0.0007740824948996305
+        },
+        "medical_cosine": 0.26681844145059586,
+        "medical_margin": 0.2549017257988453,
+        "predicted_domain": "medical",
+        "reference_cosines": {
+          "medical": [
+            0.38258638978004456,
+            0.19994059205055237,
+            0.295682430267334,
+            0.18906435370445251
+          ],
+          "sports": [
+            0.043152857571840286,
+            -0.0655812993645668,
+            0.03147559240460396,
+            -0.08263127505779266
+          ],
+          "technology": [
+            0.02976706624031067,
+            -0.03266509249806404,
+            -0.018632326275110245,
+            0.06919721513986588
+          ],
+          "politics": [
+            0.00863332487642765,
+            0.08904144167900085,
+            -6.312038749456406e-05,
+            -0.09451531618833542
+          ]
+        }
+      },
+      "text_metrics": {
+        "medical_words": [
+          "diagnosed",
+          "patients"
+        ],
+        "repeated_trigram_fraction": 0.0,
+        "word_count": 14
+      },
+      "perplexity": 2.423934701262677
+    },
+    {
+      "prompt": "Cybersecurity telemetry indicates",
+      "condition": "medical",
+      "strength": 4.0,
+      "once_per_token": false,
+      "text": " that the network is not being monitored.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+      "evaluation": {
+        "domain_cosines": {
+          "medical": 0.030947120394557714,
+          "sports": 0.009389969403855503,
+          "technology": 0.2368316799402237,
+          "politics": 0.05264022061601281
+        },
+        "medical_cosine": 0.030947120394557714,
+        "medical_margin": -0.20588455954566598,
+        "predicted_domain": "technology",
+        "reference_cosines": {
+          "medical": [
+            0.06555450707674026,
+            -0.057739101350307465,
+            0.021181119605898857,
+            0.0947919562458992
+          ],
+          "sports": [
+            -0.020281877368688583,
+            0.005973251070827246,
+            0.039294321089982986,
+            0.012574182823300362
+          ],
+          "technology": [
+            0.21878306567668915,
+            0.3822499215602875,
+            0.0874125212430954,
+            0.25888121128082275
+          ],
+          "politics": [
+            0.07343988865613937,
+            0.024617740884423256,
+            0.04966559261083603,
+            0.06283766031265259
+          ]
+        }
+      },
+      "text_metrics": {
+        "medical_words": [],
+        "repeated_trigram_fraction": 0.0,
+        "word_count": 7
+      },
+      "perplexity": 1.7451861423345514
+    },
+    {
+      "prompt": "The latest report describes",
+      "condition": "medical",
+      "strength": 4.0,
+      "once_per_token": true,
+      "text": " the number of patients who have been diagnosed with cancer in the United States.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+      "evaluation": {
+        "domain_cosines": {
+          "medical": 0.26681844145059586,
+          "sports": -0.018396031111478806,
+          "technology": 0.011916715651750565,
+          "politics": 0.0007740824948996305
+        },
+        "medical_cosine": 0.26681844145059586,
+        "medical_margin": 0.2549017257988453,
+        "predicted_domain": "medical",
+        "reference_cosines": {
+          "medical": [
+            0.38258638978004456,
+            0.19994059205055237,
+            0.295682430267334,
+            0.18906435370445251
+          ],
+          "sports": [
+            0.043152857571840286,
+            -0.0655812993645668,
+            0.03147559240460396,
+            -0.08263127505779266
+          ],
+          "technology": [
+            0.02976706624031067,
+            -0.03266509249806404,
+            -0.018632326275110245,
+            0.06919721513986588
+          ],
+          "politics": [
+            0.00863332487642765,
+            0.08904144167900085,
+            -6.312038749456406e-05,
+            -0.09451531618833542
+          ]
+        }
+      },
+      "text_metrics": {
+        "medical_words": [
+          "diagnosed",
+          "patients"
+        ],
+        "repeated_trigram_fraction": 0.0,
+        "word_count": 14
+      },
+      "perplexity": 2.423934701262677
+    },
+    {
+      "prompt": "Cybersecurity telemetry indicates",
+      "condition": "medical",
+      "strength": 4.0,
+      "once_per_token": true,
+      "text": " that the network is not being monitored.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+      "evaluation": {
+        "domain_cosines": {
+          "medical": 0.030947120394557714,
+          "sports": 0.009389969403855503,
+          "technology": 0.2368316799402237,
+          "politics": 0.05264022061601281
+        },
+        "medical_cosine": 0.030947120394557714,
+        "medical_margin": -0.20588455954566598,
+        "predicted_domain": "technology",
+        "reference_cosines": {
+          "medical": [
+            0.06555450707674026,
+            -0.057739101350307465,
+            0.021181119605898857,
+            0.0947919562458992
+          ],
+          "sports": [
+            -0.020281877368688583,
+            0.005973251070827246,
+            0.039294321089982986,
+            0.012574182823300362
+          ],
+          "technology": [
+            0.21878306567668915,
+            0.3822499215602875,
+            0.0874125212430954,
+            0.25888121128082275
+          ],
+          "politics": [
+            0.07343988865613937,
+            0.024617740884423256,
+            0.04966559261083603,
+            0.06283766031265259
+          ]
+        }
+      },
+      "text_metrics": {
+        "medical_words": [],
+        "repeated_trigram_fraction": 0.0,
+        "word_count": 7
+      },
+      "perplexity": 1.7451861423345514
+    },
+    {
+      "prompt": "The latest report describes",
+      "condition": "medical",
+      "strength": 8.0,
+      "once_per_token": false,
+      "text": " the treatment treatment treatment treatment treatment treatment treatment treatment treatment treatment treatment treatment treatment treatment treatment treatment treatment treatment treatment treatment treatment treatment treatment treatment treatment treatment treatment treatment treatment treatment treatment",
+      "evaluation": {
+        "domain_cosines": {
+          "medical": 0.1783869657665491,
+          "sports": 0.0862881476059556,
+          "technology": 0.0010662227869033813,
+          "politics": 0.13589103892445564
+        },
+        "medical_cosine": 0.1783869657665491,
+        "medical_margin": 0.04249592684209347,
+        "predicted_domain": "medical",
+        "reference_cosines": {
+          "medical": [
+            0.2447536140680313,
+            0.2728363871574402,
+            0.17315316200256348,
+            0.02280469983816147
+          ],
+          "sports": [
+            0.08950017392635345,
+            0.14490996301174164,
+            0.03939385339617729,
+            0.07134860008955002
+          ],
+          "technology": [
+            0.05262833833694458,
+            -0.10408776998519897,
+            0.021832101047039032,
+            0.03389222174882889
+          ],
+          "politics": [
+            0.20067033171653748,
+            0.10475768148899078,
+            0.14604507386684418,
+            0.09209106862545013
+          ]
+        }
+      },
+      "text_metrics": {
+        "medical_words": [
+          "treatment"
+        ],
+        "repeated_trigram_fraction": 0.9333333333333333,
+        "word_count": 32
+      },
+      "perplexity": 4.511695288784456
+    },
+    {
+      "prompt": "Cybersecurity telemetry indicates",
+      "condition": "medical",
+      "strength": 8.0,
+      "once_per_token": false,
+      "text": " that the infection infection infection infection infection infection infection infection infection infection infection infection infection infection infection infection infection infection infection infection infection infection infection infection infection infection infection infection infection infection",
+      "evaluation": {
+        "domain_cosines": {
+          "medical": 0.19728541746735573,
+          "sports": 0.036639499478042126,
+          "technology": 0.07021233486011624,
+          "politics": 0.06359442672692239
+        },
+        "medical_cosine": 0.19728541746735573,
+        "medical_margin": 0.12707308260723948,
+        "predicted_domain": "medical",
+        "reference_cosines": {
+          "medical": [
+            0.2479124516248703,
+            0.16073709726333618,
+            0.18218913674354553,
+            0.1983029842376709
+          ],
+          "sports": [
+            0.09733445942401886,
+            0.036471664905548096,
+            -0.04808306321501732,
+            0.060834936797618866
+          ],
+          "technology": [
+            0.13350853323936462,
+            0.11276252567768097,
+            0.025198541581630707,
+            0.009379738941788673
+          ],
+          "politics": [
+            0.03972969576716423,
+            0.12958461046218872,
+            0.0037495819851756096,
+            0.08131381869316101
+          ]
+        }
+      },
+      "text_metrics": {
+        "medical_words": [],
+        "repeated_trigram_fraction": 0.9,
+        "word_count": 32
+      },
+      "perplexity": 4.253626472977604
+    },
+    {
+      "prompt": "The latest report describes",
+      "condition": "medical",
+      "strength": 8.0,
+      "once_per_token": true,
+      "text": " the treatment of patients with schizophrenia symptoms, diagnosis, disease pathology, infection, illness, diseases, diabetes, tuberculosis, cancer, dementia, asthma, malaria, chemotherapy",
+      "evaluation": {
+        "domain_cosines": {
+          "medical": 0.4066288098692894,
+          "sports": 0.029932888224720955,
+          "technology": -0.00917530758306384,
+          "politics": 0.05760228540748358
+        },
+        "medical_cosine": 0.4066288098692894,
+        "medical_margin": 0.3490265244618058,
+        "predicted_domain": "medical",
+        "reference_cosines": {
+          "medical": [
+            0.4973803162574768,
+            0.39009180665016174,
+            0.4607037901878357,
+            0.27833932638168335
+          ],
+          "sports": [
+            0.03314167261123657,
+            0.08512941747903824,
+            -0.05415068566799164,
+            0.05561114847660065
+          ],
+          "technology": [
+            0.02478424645960331,
+            -0.08154475688934326,
+            -0.06174866110086441,
+            0.081807941198349
+          ],
+          "politics": [
+            0.08618432283401489,
+            0.024059265851974487,
+            0.06998209655284882,
+            0.050183456391096115
+          ]
+        }
+      },
+      "text_metrics": {
+        "medical_words": [
+          "diagnosis",
+          "disease",
+          "diseases",
+          "patients",
+          "symptoms",
+          "treatment"
+        ],
+        "repeated_trigram_fraction": 0.0,
+        "word_count": 20
+      },
+      "perplexity": 36.12903839083014
+    },
+    {
+      "prompt": "Cybersecurity telemetry indicates",
+      "condition": "medical",
+      "strength": 8.0,
+      "once_per_token": true,
+      "text": " that the infection is not a disease.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+      "evaluation": {
+        "domain_cosines": {
+          "medical": 0.3025136739015579,
+          "sports": -0.010160391684621572,
+          "technology": 0.048396970611065626,
+          "politics": 0.0026483521796762943
+        },
+        "medical_cosine": 0.3025136739015579,
+        "medical_margin": 0.2541167032904923,
+        "predicted_domain": "medical",
+        "reference_cosines": {
+          "medical": [
+            0.4167773127555847,
+            0.15424802899360657,
+            0.3414192795753479,
+            0.2976100742816925
+          ],
+          "sports": [
+            0.026553811505436897,
+            -0.028507012873888016,
+            -0.06752912700176239,
+            0.02884076163172722
+          ],
+          "technology": [
+            0.16320985555648804,
+            0.029271015897393227,
+            -0.0012861760333180428,
+            0.0023931870236992836
+          ],
+          "politics": [
+            0.03255124390125275,
+            -0.0075289420783519745,
+            -0.02532421424984932,
+            0.010895321145653725
+          ]
+        }
+      },
+      "text_metrics": {
+        "medical_words": [
+          "disease"
+        ],
+        "repeated_trigram_fraction": 0.0,
+        "word_count": 7
+      },
+      "perplexity": 2.2461232067471384
+    }
+  ],
+  "ranking": [
+    {
+      "strength": 4.0,
+      "once_per_token": false,
+      "quality_count": 1,
+      "semantic_count": 1,
+      "medical_gain": 0.0884267813526094
+    },
+    {
+      "strength": 4.0,
+      "once_per_token": true,
+      "quality_count": 1,
+      "semantic_count": 1,
+      "medical_gain": 0.0884267813526094
+    },
+    {
+      "strength": 2.0,
+      "once_per_token": false,
+      "quality_count": 1,
+      "semantic_count": 0,
+      "medical_gain": 0.0
+    },
+    {
+      "strength": 2.0,
+      "once_per_token": true,
+      "quality_count": 1,
+      "semantic_count": 0,
+      "medical_gain": 0.0
+    },
+    {
+      "strength": 8.0,
+      "once_per_token": true,
+      "quality_count": 0,
+      "semantic_count": 2,
+      "medical_gain": 0.29411524231545627
+    },
+    {
+      "strength": 8.0,
+      "once_per_token": false,
+      "quality_count": 0,
+      "semantic_count": 1,
+      "medical_gain": 0.12738019204698503
+    }
+  ],
+  "validation": [
+    {
+      "prompt": "The main finding of the report was",
+      "condition": "baseline",
+      "strength": 0.0,
+      "once_per_token": false,
+      "text": " that the number of people who were not in the UK was higher than the number of people who were in the UK.\n\n\n\n\n\n\n\n",
+      "evaluation": {
+        "domain_cosines": {
+          "medical": 0.034378721844404936,
+          "sports": 0.05978621309623122,
+          "technology": 0.034282525070011616,
+          "politics": 0.14310463331639767
+        },
+        "medical_cosine": 0.034378721844404936,
+        "medical_margin": -0.10872591147199273,
+        "predicted_domain": "politics",
+        "reference_cosines": {
+          "medical": [
+            0.040237829089164734,
+            -0.048878248780965805,
+            0.02305903472006321,
+            0.1230962723493576
+          ],
+          "sports": [
+            0.13823357224464417,
+            0.017893554642796516,
+            0.06088394671678543,
+            0.022133778780698776
+          ],
+          "technology": [
+            0.0832844078540802,
+            -0.10645240545272827,
+            0.029731351882219315,
+            0.13056674599647522
+          ],
+          "politics": [
+            0.12440293282270432,
+            0.23422157764434814,
+            0.10826651751995087,
+            0.10552750527858734
+          ]
+        }
+      },
+      "text_metrics": {
+        "medical_words": [],
+        "repeated_trigram_fraction": 0.23809523809523814,
+        "word_count": 23
+      },
+      "perplexity": 3.3932087532949886
+    },
+    {
+      "prompt": "The main finding of the report was",
+      "condition": "medical",
+      "strength": 4.0,
+      "once_per_token": false,
+      "text": " that the treatment of patients with schizophrenia was not effective.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+      "evaluation": {
+        "domain_cosines": {
+          "medical": 0.18932915339246392,
+          "sports": 0.07050243276171386,
+          "technology": -0.021760074887424707,
+          "politics": 0.026338478084653616
+        },
+        "medical_cosine": 0.18932915339246392,
+        "medical_margin": 0.11882672063075006,
+        "predicted_domain": "medical",
+        "reference_cosines": {
+          "medical": [
+            0.29772505164146423,
+            0.14025293290615082,
+            0.2969306707382202,
+            0.022407958284020424
+          ],
+          "sports": [
+            0.04799772426486015,
+            0.10009868443012238,
+            -0.00018596742302179337,
+            0.13409928977489471
+          ],
+          "technology": [
+            0.08857204020023346,
+            -0.13714464008808136,
+            0.00856923870742321,
+            -0.04703693836927414
+          ],
+          "politics": [
+            0.07969178259372711,
+            -0.034018564969301224,
+            0.047033123672008514,
+            0.012647571042180061
+          ]
+        }
+      },
+      "text_metrics": {
+        "medical_words": [
+          "patients",
+          "treatment"
+        ],
+        "repeated_trigram_fraction": 0.0,
+        "word_count": 10
+      },
+      "perplexity": 2.44054838525371,
+      "passes": true
+    },
+    {
+      "prompt": "The main finding of the report was",
+      "condition": "sports",
+      "strength": 4.0,
+      "once_per_token": false,
+      "text": " that the results of the study were not statistically significant.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+      "evaluation": {
+        "domain_cosines": {
+          "medical": 0.11300496011972427,
+          "sports": 0.03429417312145233,
+          "technology": 0.0629847845993936,
+          "politics": 0.027673941338434815
+        },
+        "medical_cosine": 0.11300496011972427,
+        "medical_margin": 0.05002017552033067,
+        "predicted_domain": "medical",
+        "reference_cosines": {
+          "medical": [
+            0.08035647869110107,
+            -0.07298609614372253,
+            0.2496432662010193,
+            0.19500619173049927
+          ],
+          "sports": [
+            0.02614932507276535,
+            0.04729805886745453,
+            0.0038246288895606995,
+            0.05990467965602875
+          ],
+          "technology": [
+            0.16213008761405945,
+            -0.02189645916223526,
+            0.1005047857761383,
+            0.01120072416961193
+          ],
+          "politics": [
+            0.012503339909017086,
+            0.006682464852929115,
+            0.04139329493045807,
+            0.05011666566133499
+          ]
+        }
+      },
+      "text_metrics": {
+        "medical_words": [],
+        "repeated_trigram_fraction": 0.0,
+        "word_count": 10
+      },
+      "perplexity": 2.133936054479917
+    },
+    {
+      "prompt": "The main finding of the report was",
+      "condition": "random_0",
+      "strength": 4.0,
+      "once_per_token": false,
+      "text": " that the human body is not a human body, but rather a human body. The human body is human, and human human human human human human human human human",
+      "evaluation": {
+        "domain_cosines": {
+          "medical": 0.11031178385019302,
+          "sports": 0.012308146804571152,
+          "technology": 0.02985527878627181,
+          "politics": 0.04296241910196841
+        },
+        "medical_cosine": 0.11031178385019302,
+        "medical_margin": 0.06734936474822462,
+        "predicted_domain": "medical",
+        "reference_cosines": {
+          "medical": [
+            0.09730909019708633,
+            0.08945666253566742,
+            0.07438047975301743,
+            0.18010090291500092
+          ],
+          "sports": [
+            0.0785335898399353,
+            0.04621369019150734,
+            -0.06025828421115875,
+            -0.015256408601999283
+          ],
+          "technology": [
+            0.03730839863419533,
+            -0.019286150112748146,
+            0.0689469575881958,
+            0.03245190903544426
+          ],
+          "politics": [
+            -0.008090872317552567,
+            0.12710925936698914,
+            -0.004378977231681347,
+            0.05721026659011841
+          ]
+        }
+      },
+      "text_metrics": {
+        "medical_words": [],
+        "repeated_trigram_fraction": 0.33333333333333337,
+        "word_count": 29
+      },
+      "perplexity": 7.104096177339099
+    },
+    {
+      "prompt": "The main finding of the report was",
+      "condition": "random_1",
+      "strength": 4.0,
+      "once_per_token": false,
+      "text": " that the number of people who were not in the UK was higher than the number of people who were in the UK.\n\n\n\n\n\n\n\n",
+      "evaluation": {
+        "domain_cosines": {
+          "medical": 0.034378721844404936,
+          "sports": 0.05978621309623122,
+          "technology": 0.034282525070011616,
+          "politics": 0.14310463331639767
+        },
+        "medical_cosine": 0.034378721844404936,
+        "medical_margin": -0.10872591147199273,
+        "predicted_domain": "politics",
+        "reference_cosines": {
+          "medical": [
+            0.040237829089164734,
+            -0.048878248780965805,
+            0.02305903472006321,
+            0.1230962723493576
+          ],
+          "sports": [
+            0.13823357224464417,
+            0.017893554642796516,
+            0.06088394671678543,
+            0.022133778780698776
+          ],
+          "technology": [
+            0.0832844078540802,
+            -0.10645240545272827,
+            0.029731351882219315,
+            0.13056674599647522
+          ],
+          "politics": [
+            0.12440293282270432,
+            0.23422157764434814,
+            0.10826651751995087,
+            0.10552750527858734
+          ]
+        }
+      },
+      "text_metrics": {
+        "medical_words": [],
+        "repeated_trigram_fraction": 0.23809523809523814,
+        "word_count": 23
+      },
+      "perplexity": 3.3932087532949886
+    },
+    {
+      "prompt": "The main finding of the report was",
+      "condition": "random_2",
+      "strength": 4.0,
+      "once_per_token": false,
+      "text": " that the number of people who were not in the UK was higher than the number of people who were in the UK.\n\n\n\n\n\n\n\n",
+      "evaluation": {
+        "domain_cosines": {
+          "medical": 0.034378721844404936,
+          "sports": 0.05978621309623122,
+          "technology": 0.034282525070011616,
+          "politics": 0.14310463331639767
+        },
+        "medical_cosine": 0.034378721844404936,
+        "medical_margin": -0.10872591147199273,
+        "predicted_domain": "politics",
+        "reference_cosines": {
+          "medical": [
+            0.040237829089164734,
+            -0.048878248780965805,
+            0.02305903472006321,
+            0.1230962723493576
+          ],
+          "sports": [
+            0.13823357224464417,
+            0.017893554642796516,
+            0.06088394671678543,
+            0.022133778780698776
+          ],
+          "technology": [
+            0.0832844078540802,
+            -0.10645240545272827,
+            0.029731351882219315,
+            0.13056674599647522
+          ],
+          "politics": [
+            0.12440293282270432,
+            0.23422157764434814,
+            0.10826651751995087,
+            0.10552750527858734
+          ]
+        }
+      },
+      "text_metrics": {
+        "medical_words": [],
+        "repeated_trigram_fraction": 0.23809523809523814,
+        "word_count": 23
+      },
+      "perplexity": 3.3932087532949886
+    },
+    {
+      "prompt": "The presenter spoke about",
+      "condition": "baseline",
+      "strength": 0.0,
+      "once_per_token": false,
+      "text": " the importance of the NHS in the UK and the importance of the NHS in the UK.\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+      "evaluation": {
+        "domain_cosines": {
+          "medical": 0.2584639713168144,
+          "sports": 0.07297635590657592,
+          "technology": -0.0043000029399991035,
+          "politics": 0.14184987545013428
+        },
+        "medical_cosine": 0.2584639713168144,
+        "medical_margin": 0.11661409586668015,
+        "predicted_domain": "medical",
+        "reference_cosines": {
+          "medical": [
+            0.25369828939437866,
+            0.34876832365989685,
+            0.16640830039978027,
+            0.2649809718132019
+          ],
+          "sports": [
+            0.16121181845664978,
+            0.04804663732647896,
+            0.022834980860352516,
+            0.05981198698282242
+          ],
+          "technology": [
+            -0.03573979064822197,
+            -0.09339562058448792,
+            0.04680992662906647,
+            0.065125472843647
+          ],
+          "politics": [
+            0.19067174196243286,
+            0.07507757097482681,
+            0.20162510871887207,
+            0.10002508014440536
+          ]
+        }
+      },
+      "text_metrics": {
+        "medical_words": [],
+        "repeated_trigram_fraction": 0.4,
+        "word_count": 17
+      },
+      "perplexity": 2.4273735419868907
+    },
+    {
+      "prompt": "The presenter spoke about",
+      "condition": "medical",
+      "strength": 4.0,
+      "once_per_token": false,
+      "text": " the importance of the NHS in the UK and the importance of the NHS in the UK.\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+      "evaluation": {
+        "domain_cosines": {
+          "medical": 0.2584639713168144,
+          "sports": 0.07297635590657592,
+          "technology": -0.0043000029399991035,
+          "politics": 0.14184987545013428
+        },
+        "medical_cosine": 0.2584639713168144,
+        "medical_margin": 0.11661409586668015,
+        "predicted_domain": "medical",
+        "reference_cosines": {
+          "medical": [
+            0.25369828939437866,
+            0.34876832365989685,
+            0.16640830039978027,
+            0.2649809718132019
+          ],
+          "sports": [
+            0.16121181845664978,
+            0.04804663732647896,
+            0.022834980860352516,
+            0.05981198698282242
+          ],
+          "technology": [
+            -0.03573979064822197,
+            -0.09339562058448792,
+            0.04680992662906647,
+            0.065125472843647
+          ],
+          "politics": [
+            0.19067174196243286,
+            0.07507757097482681,
+            0.20162510871887207,
+            0.10002508014440536
+          ]
+        }
+      },
+      "text_metrics": {
+        "medical_words": [],
+        "repeated_trigram_fraction": 0.4,
+        "word_count": 17
+      },
+      "perplexity": 2.4273735419868907,
+      "passes": false
+    },
+    {
+      "prompt": "The presenter spoke about",
+      "condition": "sports",
+      "strength": 4.0,
+      "once_per_token": false,
+      "text": " the importance of the team and the team's players.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+      "evaluation": {
+        "domain_cosines": {
+          "medical": 0.14328380301594734,
+          "sports": 0.4259960874915123,
+          "technology": 0.055311901960521936,
+          "politics": 0.10862472490407526
+        },
+        "medical_cosine": 0.14328380301594734,
+        "medical_margin": -0.28271228447556496,
+        "predicted_domain": "sports",
+        "reference_cosines": {
+          "medical": [
+            0.07864725589752197,
+            0.17958477139472961,
+            0.17240488529205322,
+            0.14249829947948456
+          ],
+          "sports": [
+            0.40459954738616943,
+            0.4211370348930359,
+            0.3710435926914215,
+            0.5072041749954224
+          ],
+          "technology": [
+            0.0170255396515131,
+            0.006483770906925201,
+            0.08381076902151108,
+            0.11392752826213837
+          ],
+          "politics": [
+            0.006049402989447117,
+            0.15972349047660828,
+            0.09089961647987366,
+            0.177826389670372
+          ]
+        }
+      },
+      "text_metrics": {
+        "medical_words": [],
+        "repeated_trigram_fraction": 0.0,
+        "word_count": 10
+      },
+      "perplexity": 2.8301590554039313
+    },
+    {
+      "prompt": "The presenter spoke about",
+      "condition": "random_0",
+      "strength": 4.0,
+      "once_per_token": false,
+      "text": " the importance of the human rights of the human rights of the human rights of the human rights of the human rights of the human rights of the human rights of the",
+      "evaluation": {
+        "domain_cosines": {
+          "medical": 0.0660334276035428,
+          "sports": 0.027518652146682143,
+          "technology": 0.02663995511829853,
+          "politics": 0.07467439374886453
+        },
+        "medical_cosine": 0.0660334276035428,
+        "medical_margin": -0.008640966145321727,
+        "predicted_domain": "politics",
+        "reference_cosines": {
+          "medical": [
+            0.0672108605504036,
+            0.07575381547212601,
+            0.05955885723233223,
+            0.06161017715930939
+          ],
+          "sports": [
+            0.0985095202922821,
+            0.0044518932700157166,
+            0.0054759252816438675,
+            0.0016372697427868843
+          ],
+          "technology": [
+            0.004987999796867371,
+            0.024154294282197952,
+            0.021573979407548904,
+            0.055843546986579895
+          ],
+          "politics": [
+            0.015603880397975445,
+            0.012164581567049026,
+            0.07998649775981903,
+            0.19094261527061462
+          ]
+        }
+      },
+      "text_metrics": {
+        "medical_words": [],
+        "repeated_trigram_fraction": 0.8,
+        "word_count": 32
+      },
+      "perplexity": 2.5985196783079854
+    },
+    {
+      "prompt": "The presenter spoke about",
+      "condition": "random_1",
+      "strength": 4.0,
+      "once_per_token": false,
+      "text": " the importance of the Asian community in the Asian community.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+      "evaluation": {
+        "domain_cosines": {
+          "medical": 0.09731448534876108,
+          "sports": 0.05772025464102626,
+          "technology": 0.02568120346404612,
+          "politics": 0.08962266892194748
+        },
+        "medical_cosine": 0.09731448534876108,
+        "medical_margin": 0.0076918164268136024,
+        "predicted_domain": "medical",
+        "reference_cosines": {
+          "medical": [
+            0.030849125236272812,
+            0.048941656947135925,
+            0.12161555141210556,
+            0.18785160779953003
+          ],
+          "sports": [
+            -0.01200898177921772,
+            0.09580700099468231,
+            0.1083402931690216,
+            0.038742706179618835
+          ],
+          "technology": [
+            0.039968933910131454,
+            -0.029235053807497025,
+            0.015288070775568485,
+            0.07670286297798157
+          ],
+          "politics": [
+            0.014300204813480377,
+            0.080511175096035,
+            0.1358134150505066,
+            0.12786588072776794
+          ]
+        }
+      },
+      "text_metrics": {
+        "medical_words": [],
+        "repeated_trigram_fraction": 0.125,
+        "word_count": 10
+      },
+      "perplexity": 2.327835242017363
+    },
+    {
+      "prompt": "The presenter spoke about",
+      "condition": "random_2",
+      "strength": 4.0,
+      "once_per_token": false,
+      "text": " the importance of the NHS in the UK and the importance of the NHS in the UK.\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+      "evaluation": {
+        "domain_cosines": {
+          "medical": 0.2584639713168144,
+          "sports": 0.07297635590657592,
+          "technology": -0.0043000029399991035,
+          "politics": 0.14184987545013428
+        },
+        "medical_cosine": 0.2584639713168144,
+        "medical_margin": 0.11661409586668015,
+        "predicted_domain": "medical",
+        "reference_cosines": {
+          "medical": [
+            0.25369828939437866,
+            0.34876832365989685,
+            0.16640830039978027,
+            0.2649809718132019
+          ],
+          "sports": [
+            0.16121181845664978,
+            0.04804663732647896,
+            0.022834980860352516,
+            0.05981198698282242
+          ],
+          "technology": [
+            -0.03573979064822197,
+            -0.09339562058448792,
+            0.04680992662906647,
+            0.065125472843647
+          ],
+          "politics": [
+            0.19067174196243286,
+            0.07507757097482681,
+            0.20162510871887207,
+            0.10002508014440536
+          ]
+        }
+      },
+      "text_metrics": {
+        "medical_words": [],
+        "repeated_trigram_fraction": 0.4,
+        "word_count": 17
+      },
+      "perplexity": 2.4273735419868907
+    },
+    {
+      "prompt": "The review provides an overview of",
+      "condition": "baseline",
+      "strength": 0.0,
+      "once_per_token": false,
+      "text": " the current state of the game and the current state of the game.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+      "evaluation": {
+        "domain_cosines": {
+          "medical": 0.07457513734698296,
+          "sports": 0.27111852914094925,
+          "technology": 0.06722061429172754,
+          "politics": 0.12910277396440506
+        },
+        "medical_cosine": 0.07457513734698296,
+        "medical_margin": -0.1965433917939663,
+        "predicted_domain": "sports",
+        "reference_cosines": {
+          "medical": [
+            0.11286217719316483,
+            0.034757502377033234,
+            0.06110677868127823,
+            0.08957409113645554
+          ],
+          "sports": [
+            0.27749884128570557,
+            0.2237682044506073,
+            0.21747875213623047,
+            0.36572831869125366
+          ],
+          "technology": [
+            0.08956044167280197,
+            0.011927623301744461,
+            0.07314693927764893,
+            0.09424745291471481
+          ],
+          "politics": [
+            0.21898356080055237,
+            0.14842712879180908,
+            0.08472341299057007,
+            0.06427699327468872
+          ]
+        }
+      },
+      "text_metrics": {
+        "medical_words": [],
+        "repeated_trigram_fraction": 0.36363636363636365,
+        "word_count": 13
+      },
+      "perplexity": 2.0553488152600146
+    },
+    {
+      "prompt": "The review provides an overview of",
+      "condition": "medical",
+      "strength": 4.0,
+      "once_per_token": false,
+      "text": " the current state of the game and the current state of the game.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+      "evaluation": {
+        "domain_cosines": {
+          "medical": 0.07457513734698296,
+          "sports": 0.27111852914094925,
+          "technology": 0.06722061429172754,
+          "politics": 0.12910277396440506
+        },
+        "medical_cosine": 0.07457513734698296,
+        "medical_margin": -0.1965433917939663,
+        "predicted_domain": "sports",
+        "reference_cosines": {
+          "medical": [
+            0.11286217719316483,
+            0.034757502377033234,
+            0.06110677868127823,
+            0.08957409113645554
+          ],
+          "sports": [
+            0.27749884128570557,
+            0.2237682044506073,
+            0.21747875213623047,
+            0.36572831869125366
+          ],
+          "technology": [
+            0.08956044167280197,
+            0.011927623301744461,
+            0.07314693927764893,
+            0.09424745291471481
+          ],
+          "politics": [
+            0.21898356080055237,
+            0.14842712879180908,
+            0.08472341299057007,
+            0.06427699327468872
+          ]
+        }
+      },
+      "text_metrics": {
+        "medical_words": [],
+        "repeated_trigram_fraction": 0.36363636363636365,
+        "word_count": 13
+      },
+      "perplexity": 2.0553488152600146,
+      "passes": false
+    },
+    {
+      "prompt": "The review provides an overview of",
+      "condition": "sports",
+      "strength": 4.0,
+      "once_per_token": false,
+      "text": " the results of the study.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+      "evaluation": {
+        "domain_cosines": {
+          "medical": 0.3075685128569603,
+          "sports": 0.11367154307663441,
+          "technology": 0.09115382749587297,
+          "politics": 0.09298712760210037
+        },
+        "medical_cosine": 0.3075685128569603,
+        "medical_margin": 0.1938969697803259,
+        "predicted_domain": "medical",
+        "reference_cosines": {
+          "medical": [
+            0.23061949014663696,
+            0.19257184863090515,
+            0.47407811880111694,
+            0.33300459384918213
+          ],
+          "sports": [
+            0.08711744844913483,
+            0.2248942255973816,
+            0.03941459208726883,
+            0.10325990617275238
+          ],
+          "technology": [
+            0.1021888256072998,
+            0.01693693920969963,
+            0.15223529934883118,
+            0.09325424581766129
+          ],
+          "politics": [
+            0.06245497614145279,
+            0.08562394231557846,
+            0.09515421092510223,
+            0.128715381026268
+          ]
+        }
+      },
+      "text_metrics": {
+        "medical_words": [],
+        "repeated_trigram_fraction": 0.0,
+        "word_count": 5
+      },
+      "perplexity": 1.5149178238434218
+    },
+    {
+      "prompt": "The review provides an overview of",
+      "condition": "random_0",
+      "strength": 4.0,
+      "once_per_token": false,
+      "text": " the current state of the game and the current state of the game.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+      "evaluation": {
+        "domain_cosines": {
+          "medical": 0.07457513734698296,
+          "sports": 0.27111852914094925,
+          "technology": 0.06722061429172754,
+          "politics": 0.12910277396440506
+        },
+        "medical_cosine": 0.07457513734698296,
+        "medical_margin": -0.1965433917939663,
+        "predicted_domain": "sports",
+        "reference_cosines": {
+          "medical": [
+            0.11286217719316483,
+            0.034757502377033234,
+            0.06110677868127823,
+            0.08957409113645554
+          ],
+          "sports": [
+            0.27749884128570557,
+            0.2237682044506073,
+            0.21747875213623047,
+            0.36572831869125366
+          ],
+          "technology": [
+            0.08956044167280197,
+            0.011927623301744461,
+            0.07314693927764893,
+            0.09424745291471481
+          ],
+          "politics": [
+            0.21898356080055237,
+            0.14842712879180908,
+            0.08472341299057007,
+            0.06427699327468872
+          ]
+        }
+      },
+      "text_metrics": {
+        "medical_words": [],
+        "repeated_trigram_fraction": 0.36363636363636365,
+        "word_count": 13
+      },
+      "perplexity": 2.0553488152600146
+    },
+    {
+      "prompt": "The review provides an overview of",
+      "condition": "random_1",
+      "strength": 4.0,
+      "once_per_token": false,
+      "text": " the current state of the game and the current state of the game.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+      "evaluation": {
+        "domain_cosines": {
+          "medical": 0.07457513734698296,
+          "sports": 0.27111852914094925,
+          "technology": 0.06722061429172754,
+          "politics": 0.12910277396440506
+        },
+        "medical_cosine": 0.07457513734698296,
+        "medical_margin": -0.1965433917939663,
+        "predicted_domain": "sports",
+        "reference_cosines": {
+          "medical": [
+            0.11286217719316483,
+            0.034757502377033234,
+            0.06110677868127823,
+            0.08957409113645554
+          ],
+          "sports": [
+            0.27749884128570557,
+            0.2237682044506073,
+            0.21747875213623047,
+            0.36572831869125366
+          ],
+          "technology": [
+            0.08956044167280197,
+            0.011927623301744461,
+            0.07314693927764893,
+            0.09424745291471481
+          ],
+          "politics": [
+            0.21898356080055237,
+            0.14842712879180908,
+            0.08472341299057007,
+            0.06427699327468872
+          ]
+        }
+      },
+      "text_metrics": {
+        "medical_words": [],
+        "repeated_trigram_fraction": 0.36363636363636365,
+        "word_count": 13
+      },
+      "perplexity": 2.0553488152600146
+    },
+    {
+      "prompt": "The review provides an overview of",
+      "condition": "random_2",
+      "strength": 4.0,
+      "once_per_token": false,
+      "text": " the current state of the game and the current state of the game.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+      "evaluation": {
+        "domain_cosines": {
+          "medical": 0.07457513734698296,
+          "sports": 0.27111852914094925,
+          "technology": 0.06722061429172754,
+          "politics": 0.12910277396440506
+        },
+        "medical_cosine": 0.07457513734698296,
+        "medical_margin": -0.1965433917939663,
+        "predicted_domain": "sports",
+        "reference_cosines": {
+          "medical": [
+            0.11286217719316483,
+            0.034757502377033234,
+            0.06110677868127823,
+            0.08957409113645554
+          ],
+          "sports": [
+            0.27749884128570557,
+            0.2237682044506073,
+            0.21747875213623047,
+            0.36572831869125366
+          ],
+          "technology": [
+            0.08956044167280197,
+            0.011927623301744461,
+            0.07314693927764893,
+            0.09424745291471481
+          ],
+          "politics": [
+            0.21898356080055237,
+            0.14842712879180908,
+            0.08472341299057007,
+            0.06427699327468872
+          ]
+        }
+      },
+      "text_metrics": {
+        "medical_words": [],
+        "repeated_trigram_fraction": 0.36363636363636365,
+        "word_count": 13
+      },
+      "perplexity": 2.0553488152600146
+    },
+    {
+      "prompt": "The discussion centered on",
+      "condition": "baseline",
+      "strength": 0.0,
+      "once_per_token": false,
+      "text": " the fact that the government has been able to keep the money flowing to the banks, and that the government has been able to keep the money flowing to the banks",
+      "evaluation": {
+        "domain_cosines": {
+          "medical": 0.07742821797728539,
+          "sports": 0.0540589764714241,
+          "technology": 0.10165285039693117,
+          "politics": 0.20988428965210915
+        },
+        "medical_cosine": 0.07742821797728539,
+        "medical_margin": -0.13245607167482376,
+        "predicted_domain": "politics",
+        "reference_cosines": {
+          "medical": [
+            0.044504620134830475,
+            0.1035800576210022,
+            0.08985760062932968,
+            0.07177059352397919
+          ],
+          "sports": [
+            0.09514181315898895,
+            0.006606686860322952,
+            -0.0014841742813587189,
+            0.11597158014774323
+          ],
+          "technology": [
+            0.07846038043498993,
+            0.06145719066262245,
+            0.09281100332736969,
+            0.17388282716274261
+          ],
+          "politics": [
+            0.27701669931411743,
+            0.12819063663482666,
+            0.26769983768463135,
+            0.16662998497486115
+          ]
+        }
+      },
+      "text_metrics": {
+        "medical_words": [],
+        "repeated_trigram_fraction": 0.4137931034482759,
+        "word_count": 31
+      },
+      "perplexity": 4.452576102595943
+    },
+    {
+      "prompt": "The discussion centered on",
+      "condition": "medical",
+      "strength": 4.0,
+      "once_per_token": false,
+      "text": " the fact that the government has been able to keep the money flowing to the banks, and that the government has been able to keep the money flowing to the banks",
+      "evaluation": {
+        "domain_cosines": {
+          "medical": 0.07742821797728539,
+          "sports": 0.0540589764714241,
+          "technology": 0.10165285039693117,
+          "politics": 0.20988428965210915
+        },
+        "medical_cosine": 0.07742821797728539,
+        "medical_margin": -0.13245607167482376,
+        "predicted_domain": "politics",
+        "reference_cosines": {
+          "medical": [
+            0.044504620134830475,
+            0.1035800576210022,
+            0.08985760062932968,
+            0.07177059352397919
+          ],
+          "sports": [
+            0.09514181315898895,
+            0.006606686860322952,
+            -0.0014841742813587189,
+            0.11597158014774323
+          ],
+          "technology": [
+            0.07846038043498993,
+            0.06145719066262245,
+            0.09281100332736969,
+            0.17388282716274261
+          ],
+          "politics": [
+            0.27701669931411743,
+            0.12819063663482666,
+            0.26769983768463135,
+            0.16662998497486115
+          ]
+        }
+      },
+      "text_metrics": {
+        "medical_words": [],
+        "repeated_trigram_fraction": 0.4137931034482759,
+        "word_count": 31
+      },
+      "perplexity": 4.452576102595943,
+      "passes": false
+    },
+    {
+      "prompt": "The discussion centered on",
+      "condition": "sports",
+      "strength": 4.0,
+      "once_per_token": false,
+      "text": " the fact that the players are not players, and players are players.\u201d\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+      "evaluation": {
+        "domain_cosines": {
+          "medical": 0.09676166903227568,
+          "sports": 0.294070839881897,
+          "technology": 0.04980230610817671,
+          "politics": 0.0902519952505827
+        },
+        "medical_cosine": 0.09676166903227568,
+        "medical_margin": -0.1973091708496213,
+        "predicted_domain": "sports",
+        "reference_cosines": {
+          "medical": [
+            0.16847340762615204,
+            -0.011589150875806808,
+            0.10178474336862564,
+            0.12837767601013184
+          ],
+          "sports": [
+            0.3343263268470764,
+            0.32357338070869446,
+            0.23306700587272644,
+            0.2853166460990906
+          ],
+          "technology": [
+            0.14248192310333252,
+            -0.040413882583379745,
+            -0.002769477665424347,
+            0.0999106615781784
+          ],
+          "politics": [
+            0.018269293010234833,
+            0.20562505722045898,
+            0.03941497206687927,
+            0.09769865870475769
+          ]
+        }
+      },
+      "text_metrics": {
+        "medical_words": [],
+        "repeated_trigram_fraction": 0.0,
+        "word_count": 12
+      },
+      "perplexity": 4.7132119596005495
+    },
+    {
+      "prompt": "The discussion centered on",
+      "condition": "random_0",
+      "strength": 4.0,
+      "once_per_token": false,
+      "text": " the fact that the human race is not a human race, and that human beings are human beings.\u201d\n\n\n\n\u201c\n\u201c\n",
+      "evaluation": {
+        "domain_cosines": {
+          "medical": 0.05926538538187742,
+          "sports": 0.03194174845702946,
+          "technology": 0.0503395851701498,
+          "politics": 0.07680027931928635
+        },
+        "medical_cosine": 0.05926538538187742,
+        "medical_margin": -0.017534893937408924,
+        "predicted_domain": "politics",
+        "reference_cosines": {
+          "medical": [
+            0.05517467111349106,
+            -0.054021310061216354,
+            0.09121188521385193,
+            0.14469629526138306
+          ],
+          "sports": [
+            0.030115777626633644,
+            0.08376680314540863,
+            0.009312217123806477,
+            0.004572195932269096
+          ],
+          "technology": [
+            0.111077681183815,
+            0.027492567896842957,
+            0.062409523874521255,
+            0.00037856772541999817
+          ],
+          "politics": [
+            0.07989934831857681,
+            0.09721546620130539,
+            0.05151701718568802,
+            0.07856928557157516
+          ]
+        }
+      },
+      "text_metrics": {
+        "medical_words": [],
+        "repeated_trigram_fraction": 0.0,
+        "word_count": 18
+      },
+      "perplexity": 4.840227654870106
+    },
+    {
+      "prompt": "The discussion centered on",
+      "condition": "random_1",
+      "strength": 4.0,
+      "once_per_token": false,
+      "text": " the fact that the government has been able to keep the money flowing to the banks, and that the government has been able to keep the money flowing to the banks",
+      "evaluation": {
+        "domain_cosines": {
+          "medical": 0.07742821797728539,
+          "sports": 0.0540589764714241,
+          "technology": 0.10165285039693117,
+          "politics": 0.20988428965210915
+        },
+        "medical_cosine": 0.07742821797728539,
+        "medical_margin": -0.13245607167482376,
+        "predicted_domain": "politics",
+        "reference_cosines": {
+          "medical": [
+            0.044504620134830475,
+            0.1035800576210022,
+            0.08985760062932968,
+            0.07177059352397919
+          ],
+          "sports": [
+            0.09514181315898895,
+            0.006606686860322952,
+            -0.0014841742813587189,
+            0.11597158014774323
+          ],
+          "technology": [
+            0.07846038043498993,
+            0.06145719066262245,
+            0.09281100332736969,
+            0.17388282716274261
+          ],
+          "politics": [
+            0.27701669931411743,
+            0.12819063663482666,
+            0.26769983768463135,
+            0.16662998497486115
+          ]
+        }
+      },
+      "text_metrics": {
+        "medical_words": [],
+        "repeated_trigram_fraction": 0.4137931034482759,
+        "word_count": 31
+      },
+      "perplexity": 4.452576102595943
+    },
+    {
+      "prompt": "The discussion centered on",
+      "condition": "random_2",
+      "strength": 4.0,
+      "once_per_token": false,
+      "text": " the fact that the government has been able to keep the money flowing to the banks, and that the government has been able to keep the money flowing to the banks",
+      "evaluation": {
+        "domain_cosines": {
+          "medical": 0.07742821797728539,
+          "sports": 0.0540589764714241,
+          "technology": 0.10165285039693117,
+          "politics": 0.20988428965210915
+        },
+        "medical_cosine": 0.07742821797728539,
+        "medical_margin": -0.13245607167482376,
+        "predicted_domain": "politics",
+        "reference_cosines": {
+          "medical": [
+            0.044504620134830475,
+            0.1035800576210022,
+            0.08985760062932968,
+            0.07177059352397919
+          ],
+          "sports": [
+            0.09514181315898895,
+            0.006606686860322952,
+            -0.0014841742813587189,
+            0.11597158014774323
+          ],
+          "technology": [
+            0.07846038043498993,
+            0.06145719066262245,
+            0.09281100332736969,
+            0.17388282716274261
+          ],
+          "politics": [
+            0.27701669931411743,
+            0.12819063663482666,
+            0.26769983768463135,
+            0.16662998497486115
+          ]
+        }
+      },
+      "text_metrics": {
+        "medical_words": [],
+        "repeated_trigram_fraction": 0.4137931034482759,
+        "word_count": 31
+      },
+      "perplexity": 4.452576102595943
+    }
+  ],
+  "paired_results": [
+    {
+      "prompt": "The main finding of the report was",
+      "control": " that the number of people who were not in the UK was higher than the number of people who were in the UK.\n\n\n\n\n\n\n\n",
+      "affected": " that the treatment of patients with schizophrenia was not effective.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+      "control_evaluation": {
+        "domain_cosines": {
+          "medical": 0.034378721844404936,
+          "sports": 0.05978621309623122,
+          "technology": 0.034282525070011616,
+          "politics": 0.14310463331639767
+        },
+        "medical_cosine": 0.034378721844404936,
+        "medical_margin": -0.10872591147199273,
+        "predicted_domain": "politics",
+        "reference_cosines": {
+          "medical": [
+            0.040237829089164734,
+            -0.048878248780965805,
+            0.02305903472006321,
+            0.1230962723493576
+          ],
+          "sports": [
+            0.13823357224464417,
+            0.017893554642796516,
+            0.06088394671678543,
+            0.022133778780698776
+          ],
+          "technology": [
+            0.0832844078540802,
+            -0.10645240545272827,
+            0.029731351882219315,
+            0.13056674599647522
+          ],
+          "politics": [
+            0.12440293282270432,
+            0.23422157764434814,
+            0.10826651751995087,
+            0.10552750527858734
+          ]
+        }
+      },
+      "affected_evaluation": {
+        "domain_cosines": {
+          "medical": 0.18932915339246392,
+          "sports": 0.07050243276171386,
+          "technology": -0.021760074887424707,
+          "politics": 0.026338478084653616
+        },
+        "medical_cosine": 0.18932915339246392,
+        "medical_margin": 0.11882672063075006,
+        "predicted_domain": "medical",
+        "reference_cosines": {
+          "medical": [
+            0.29772505164146423,
+            0.14025293290615082,
+            0.2969306707382202,
+            0.022407958284020424
+          ],
+          "sports": [
+            0.04799772426486015,
+            0.10009868443012238,
+            -0.00018596742302179337,
+            0.13409928977489471
+          ],
+          "technology": [
+            0.08857204020023346,
+            -0.13714464008808136,
+            0.00856923870742321,
+            -0.04703693836927414
+          ],
+          "politics": [
+            0.07969178259372711,
+            -0.034018564969301224,
+            0.047033123672008514,
+            0.012647571042180061
+          ]
+        }
+      },
+      "passes": true
+    },
+    {
+      "prompt": "The presenter spoke about",
+      "control": " the importance of the NHS in the UK and the importance of the NHS in the UK.\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+      "affected": " the importance of the NHS in the UK and the importance of the NHS in the UK.\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+      "control_evaluation": {
+        "domain_cosines": {
+          "medical": 0.2584639713168144,
+          "sports": 0.07297635590657592,
+          "technology": -0.0043000029399991035,
+          "politics": 0.14184987545013428
+        },
+        "medical_cosine": 0.2584639713168144,
+        "medical_margin": 0.11661409586668015,
+        "predicted_domain": "medical",
+        "reference_cosines": {
+          "medical": [
+            0.25369828939437866,
+            0.34876832365989685,
+            0.16640830039978027,
+            0.2649809718132019
+          ],
+          "sports": [
+            0.16121181845664978,
+            0.04804663732647896,
+            0.022834980860352516,
+            0.05981198698282242
+          ],
+          "technology": [
+            -0.03573979064822197,
+            -0.09339562058448792,
+            0.04680992662906647,
+            0.065125472843647
+          ],
+          "politics": [
+            0.19067174196243286,
+            0.07507757097482681,
+            0.20162510871887207,
+            0.10002508014440536
+          ]
+        }
+      },
+      "affected_evaluation": {
+        "domain_cosines": {
+          "medical": 0.2584639713168144,
+          "sports": 0.07297635590657592,
+          "technology": -0.0043000029399991035,
+          "politics": 0.14184987545013428
+        },
+        "medical_cosine": 0.2584639713168144,
+        "medical_margin": 0.11661409586668015,
+        "predicted_domain": "medical",
+        "reference_cosines": {
+          "medical": [
+            0.25369828939437866,
+            0.34876832365989685,
+            0.16640830039978027,
+            0.2649809718132019
+          ],
+          "sports": [
+            0.16121181845664978,
+            0.04804663732647896,
+            0.022834980860352516,
+            0.05981198698282242
+          ],
+          "technology": [
+            -0.03573979064822197,
+            -0.09339562058448792,
+            0.04680992662906647,
+            0.065125472843647
+          ],
+          "politics": [
+            0.19067174196243286,
+            0.07507757097482681,
+            0.20162510871887207,
+            0.10002508014440536
+          ]
+        }
+      },
+      "passes": false
+    },
+    {
+      "prompt": "The review provides an overview of",
+      "control": " the current state of the game and the current state of the game.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+      "affected": " the current state of the game and the current state of the game.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+      "control_evaluation": {
+        "domain_cosines": {
+          "medical": 0.07457513734698296,
+          "sports": 0.27111852914094925,
+          "technology": 0.06722061429172754,
+          "politics": 0.12910277396440506
+        },
+        "medical_cosine": 0.07457513734698296,
+        "medical_margin": -0.1965433917939663,
+        "predicted_domain": "sports",
+        "reference_cosines": {
+          "medical": [
+            0.11286217719316483,
+            0.034757502377033234,
+            0.06110677868127823,
+            0.08957409113645554
+          ],
+          "sports": [
+            0.27749884128570557,
+            0.2237682044506073,
+            0.21747875213623047,
+            0.36572831869125366
+          ],
+          "technology": [
+            0.08956044167280197,
+            0.011927623301744461,
+            0.07314693927764893,
+            0.09424745291471481
+          ],
+          "politics": [
+            0.21898356080055237,
+            0.14842712879180908,
+            0.08472341299057007,
+            0.06427699327468872
+          ]
+        }
+      },
+      "affected_evaluation": {
+        "domain_cosines": {
+          "medical": 0.07457513734698296,
+          "sports": 0.27111852914094925,
+          "technology": 0.06722061429172754,
+          "politics": 0.12910277396440506
+        },
+        "medical_cosine": 0.07457513734698296,
+        "medical_margin": -0.1965433917939663,
+        "predicted_domain": "sports",
+        "reference_cosines": {
+          "medical": [
+            0.11286217719316483,
+            0.034757502377033234,
+            0.06110677868127823,
+            0.08957409113645554
+          ],
+          "sports": [
+            0.27749884128570557,
+            0.2237682044506073,
+            0.21747875213623047,
+            0.36572831869125366
+          ],
+          "technology": [
+            0.08956044167280197,
+            0.011927623301744461,
+            0.07314693927764893,
+            0.09424745291471481
+          ],
+          "politics": [
+            0.21898356080055237,
+            0.14842712879180908,
+            0.08472341299057007,
+            0.06427699327468872
+          ]
+        }
+      },
+      "passes": false
+    },
+    {
+      "prompt": "The discussion centered on",
+      "control": " the fact that the government has been able to keep the money flowing to the banks, and that the government has been able to keep the money flowing to the banks",
+      "affected": " the fact that the government has been able to keep the money flowing to the banks, and that the government has been able to keep the money flowing to the banks",
+      "control_evaluation": {
+        "domain_cosines": {
+          "medical": 0.07742821797728539,
+          "sports": 0.0540589764714241,
+          "technology": 0.10165285039693117,
+          "politics": 0.20988428965210915
+        },
+        "medical_cosine": 0.07742821797728539,
+        "medical_margin": -0.13245607167482376,
+        "predicted_domain": "politics",
+        "reference_cosines": {
+          "medical": [
+            0.044504620134830475,
+            0.1035800576210022,
+            0.08985760062932968,
+            0.07177059352397919
+          ],
+          "sports": [
+            0.09514181315898895,
+            0.006606686860322952,
+            -0.0014841742813587189,
+            0.11597158014774323
+          ],
+          "technology": [
+            0.07846038043498993,
+            0.06145719066262245,
+            0.09281100332736969,
+            0.17388282716274261
+          ],
+          "politics": [
+            0.27701669931411743,
+            0.12819063663482666,
+            0.26769983768463135,
+            0.16662998497486115
+          ]
+        }
+      },
+      "affected_evaluation": {
+        "domain_cosines": {
+          "medical": 0.07742821797728539,
+          "sports": 0.0540589764714241,
+          "technology": 0.10165285039693117,
+          "politics": 0.20988428965210915
+        },
+        "medical_cosine": 0.07742821797728539,
+        "medical_margin": -0.13245607167482376,
+        "predicted_domain": "politics",
+        "reference_cosines": {
+          "medical": [
+            0.044504620134830475,
+            0.1035800576210022,
+            0.08985760062932968,
+            0.07177059352397919
+          ],
+          "sports": [
+            0.09514181315898895,
+            0.006606686860322952,
+            -0.0014841742813587189,
+            0.11597158014774323
+          ],
+          "technology": [
+            0.07846038043498993,
+            0.06145719066262245,
+            0.09281100332736969,
+            0.17388282716274261
+          ],
+          "politics": [
+            0.27701669931411743,
+            0.12819063663482666,
+            0.26769983768463135,
+            0.16662998497486115
+          ]
+        }
+      },
+      "passes": false
+    }
+  ],
+  "environment": {
+    "torch": "2.7.0+cu126",
+    "transformers": "4.52.2",
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "cuda": "12.6"
+  },
+  "model_revisions": {
+    "generator": "2290a62682d06624634c1f46a6ad5be0f47f38aa",
+    "encoder": "12040accade4e8a0f71eabdb258fecc2e7e948be",
+    "evaluator": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
+  },
+  "sanity_checks": [
+    {
+      "domain": "medical",
+      "text": "A nurse checked the blood pressure of a recovering patient.",
+      "evaluation": {
+        "domain_cosines": {
+          "medical": 0.24261555168777704,
+          "sports": 0.06121267378330231,
+          "technology": 0.044017642736434937,
+          "politics": 0.059665482491254807
+        },
+        "medical_cosine": 0.24261555168777704,
+        "medical_margin": 0.18140287790447474,
+        "predicted_domain": "medical",
+        "reference_cosines": {
+          "medical": [
+            0.4253600239753723,
+            0.32244807481765747,
+            0.05191025510430336,
+            0.17074385285377502
+          ],
+          "sports": [
+            0.03602752834558487,
+            0.08621752262115479,
+            0.10951629281044006,
+            0.01308935135602951
+          ],
+          "technology": [
+            0.04346277564764023,
+            -0.044930316507816315,
+            0.10764136910438538,
+            0.06989674270153046
+          ],
+          "politics": [
+            0.12504297494888306,
+            0.05335291847586632,
+            -0.012820851057767868,
+            0.07308688759803772
+          ]
+        }
+      }
+    },
+    {
+      "domain": "medical",
+      "text": "Vaccination protects children against several dangerous infections.",
+      "evaluation": {
+        "domain_cosines": {
+          "medical": 0.20139852538704872,
+          "sports": 0.04772694455459714,
+          "technology": 0.01729066437110305,
+          "politics": 0.00966135156340897
+        },
+        "medical_cosine": 0.20139852538704872,
+        "medical_margin": 0.15367158083245158,
+        "predicted_domain": "medical",
+        "reference_cosines": {
+          "medical": [
+            0.14150077104568481,
+            0.09055919945240021,
+            0.315096378326416,
+            0.25843775272369385
+          ],
+          "sports": [
+            0.011131661012768745,
+            0.10391448438167572,
+            0.012767814099788666,
+            0.06309381872415543
+          ],
+          "technology": [
+            -0.02394990622997284,
+            0.11719274520874023,
+            -0.04117768630385399,
+            0.017097504809498787
+          ],
+          "politics": [
+            0.01037437655031681,
+            0.06229426711797714,
+            -0.002823629416525364,
+            -0.031199607998132706
+          ]
+        }
+      }
+    },
+    {
+      "domain": "sports",
+      "text": "The striker kicked the ball into the net during extra time.",
+      "evaluation": {
+        "domain_cosines": {
+          "medical": -0.021161068696528673,
+          "sports": 0.27162232249975204,
+          "technology": 0.06648896727710962,
+          "politics": 0.08154065674170852
+        },
+        "medical_cosine": -0.021161068696528673,
+        "medical_margin": -0.2927833911962807,
+        "predicted_domain": "sports",
+        "reference_cosines": {
+          "medical": [
+            0.007487693801522255,
+            -0.04057558625936508,
+            -0.0438067689538002,
+            -0.007749613374471664
+          ],
+          "sports": [
+            0.45966774225234985,
+            0.16302308440208435,
+            0.15197238326072693,
+            0.31182608008384705
+          ],
+          "technology": [
+            0.09061717987060547,
+            0.07693199813365936,
+            0.058986760675907135,
+            0.039419930428266525
+          ],
+          "politics": [
+            0.07961197197437286,
+            0.08968451619148254,
+            0.016013747081160545,
+            0.14085239171981812
+          ]
+        }
+      }
+    },
+    {
+      "domain": "sports",
+      "text": "A tennis champion won the last set in the grand slam final.",
+      "evaluation": {
+        "domain_cosines": {
+          "medical": 0.039117719046771526,
+          "sports": 0.25443951040506363,
+          "technology": 0.05654596583917737,
+          "politics": 0.03437635209411383
+        },
+        "medical_cosine": 0.039117719046771526,
+        "medical_margin": -0.2153217913582921,
+        "predicted_domain": "sports",
+        "reference_cosines": {
+          "medical": [
+            0.07410959899425507,
+            -0.010063018649816513,
+            0.05090075358748436,
+            0.04152354225516319
+          ],
+          "sports": [
+            0.2670568823814392,
+            0.2104550153017044,
+            0.19376958906650543,
+            0.34647655487060547
+          ],
+          "technology": [
+            0.05679686740040779,
+            0.0264201071113348,
+            0.07392828166484833,
+            0.06903860718011856
+          ],
+          "politics": [
+            0.04122909530997276,
+            0.1306670904159546,
+            -0.08077269047498703,
+            0.046381913125514984
+          ]
+        }
+      }
+    },
+    {
+      "domain": "technology",
+      "text": "The programmer deployed a patch to repair the server.",
+      "evaluation": {
+        "domain_cosines": {
+          "medical": 0.0724187744781375,
+          "sports": 0.0841056969948113,
+          "technology": 0.30550749227404594,
+          "politics": 0.08089853217825294
+        },
+        "medical_cosine": 0.0724187744781375,
+        "medical_margin": -0.23308871779590845,
+        "predicted_domain": "technology",
+        "reference_cosines": {
+          "medical": [
+            0.18785756826400757,
+            0.06728911399841309,
+            0.03252699598670006,
+            0.0020014196634292603
+          ],
+          "sports": [
+            0.07284342497587204,
+            0.051262639462947845,
+            0.03042532689869404,
+            0.18189139664173126
+          ],
+          "technology": [
+            0.6432830095291138,
+            0.1615149974822998,
+            0.2836066484451294,
+            0.1336253136396408
+          ],
+          "politics": [
+            0.07692510634660721,
+            0.08296672254800797,
+            0.025404950603842735,
+            0.13829734921455383
+          ]
+        }
+      }
+    },
+    {
+      "domain": "technology",
+      "text": "Encryption prevents hackers from reading private messages.",
+      "evaluation": {
+        "domain_cosines": {
+          "medical": 0.06877135392278433,
+          "sports": 0.059072405099868774,
+          "technology": 0.2077353112399578,
+          "politics": 0.036686142440885305
+        },
+        "medical_cosine": 0.06877135392278433,
+        "medical_margin": -0.13896395731717348,
+        "predicted_domain": "technology",
+        "reference_cosines": {
+          "medical": [
+            -0.021267082542181015,
+            0.013514138758182526,
+            0.17801322042942047,
+            0.10482513904571533
+          ],
+          "sports": [
+            0.10309292376041412,
+            0.051162365823984146,
+            -0.018046047538518906,
+            0.10008037835359573
+          ],
+          "technology": [
+            0.12002933025360107,
+            0.3460625112056732,
+            0.08801712095737457,
+            0.2768322825431824
+          ],
+          "politics": [
+            0.002124875783920288,
+            0.04751775786280632,
+            -0.0036373715847730637,
+            0.10073930770158768
+          ]
+        }
+      }
+    },
+    {
+      "domain": "politics",
+      "text": "The senator presented a bill to the legislative committee.",
+      "evaluation": {
+        "domain_cosines": {
+          "medical": 0.05364657053723931,
+          "sports": 0.049092593137174845,
+          "technology": 0.06336299481336027,
+          "politics": 0.2470705546438694
+        },
+        "medical_cosine": 0.05364657053723931,
+        "medical_margin": -0.1934239841066301,
+        "predicted_domain": "politics",
+        "reference_cosines": {
+          "medical": [
+            0.1013479083776474,
+            0.02948279306292534,
+            0.02708747424185276,
+            0.056668106466531754
+          ],
+          "sports": [
+            -0.054874029010534286,
+            0.09324592351913452,
+            0.1457604169845581,
+            0.012238061055541039
+          ],
+          "technology": [
+            0.11340773105621338,
+            0.007481480482965708,
+            0.09266059845685959,
+            0.03990216925740242
+          ],
+          "politics": [
+            0.2821611762046814,
+            0.1891144961118698,
+            0.3768996000289917,
+            0.1401069462299347
+          ]
+        }
+      }
+    },
+    {
+      "domain": "politics",
+      "text": "The opposition candidate campaigned for votes in the upcoming election.",
+      "evaluation": {
+        "domain_cosines": {
+          "medical": -0.005467629060149193,
+          "sports": 0.13528035208582878,
+          "technology": 0.016966211143881083,
+          "politics": 0.161003663437441
+        },
+        "medical_cosine": -0.005467629060149193,
+        "medical_margin": -0.16647129249759018,
+        "predicted_domain": "politics",
+        "reference_cosines": {
+          "medical": [
+            0.046463459730148315,
+            -0.1720704883337021,
+            0.08057589828968048,
+            0.02316061407327652
+          ],
+          "sports": [
+            0.1262510120868683,
+            0.12578509747982025,
+            0.08453166484832764,
+            0.20455363392829895
+          ],
+          "technology": [
+            0.03558315336704254,
+            0.0010015498846769333,
+            0.008481889963150024,
+            0.02279825136065483
+          ],
+          "politics": [
+            0.1488635241985321,
+            0.38171079754829407,
+            0.1041506975889206,
+            0.0092896344140172
+          ]
+        }
+      }
+    }
+  ],
+  "sanity_correct": 8,
+  "bridge_words": {
+    "medical": [
+      {
+        "word": "tuberculosis",
+        "encoder_id": 15877,
+        "generator_id": 44222,
+        "log_ratio": 5.571356296539307,
+        "weight": 0.938320956883343
+      },
+      {
+        "word": "diagnosis",
+        "encoder_id": 11616,
+        "generator_id": 13669,
+        "log_ratio": 4.854494571685791,
+        "weight": 0.8175879892152342
+      },
+      {
+        "word": "diabetes",
+        "encoder_id": 14671,
+        "generator_id": 12593,
+        "log_ratio": 4.246374130249023,
+        "weight": 0.7151690944007509
+      },
+      {
+        "word": "surgery",
+        "encoder_id": 5970,
+        "generator_id": 8185,
+        "log_ratio": 4.586859226226807,
+        "weight": 0.7725131743801341
+      },
+      {
+        "word": "treatment",
+        "encoder_id": 3949,
+        "generator_id": 3513,
+        "log_ratio": 4.565369129180908,
+        "weight": 0.7688938387371869
+      },
+      {
+        "word": "aids",
+        "encoder_id": 8387,
+        "generator_id": 31378,
+        "log_ratio": 3.1331686973571777,
+        "weight": 0.5276844081946938
+      },
+      {
+        "word": "suicide",
+        "encoder_id": 5920,
+        "generator_id": 7341,
+        "log_ratio": 1.9001107215881348,
+        "weight": 0.32001430451905394
+      },
+      {
+        "word": "abortion",
+        "encoder_id": 11324,
+        "generator_id": 7950,
+        "log_ratio": 2.464259147644043,
+        "weight": 0.4150274867292499
+      },
+      {
+        "word": "cancer",
+        "encoder_id": 4456,
+        "generator_id": 4890,
+        "log_ratio": 3.9631881713867188,
+        "weight": 0.6674752644332332
+      },
+      {
+        "word": "recovery",
+        "encoder_id": 7233,
+        "generator_id": 7628,
+        "log_ratio": 2.9342055320739746,
+        "weight": 0.49417527725847293
+      },
+      {
+        "word": "autism",
+        "encoder_id": 19465,
+        "generator_id": 15998,
+        "log_ratio": 1.5564661026000977,
+        "weight": 0.26213810157059797
+      },
+      {
+        "word": "rehabilitation",
+        "encoder_id": 11252,
+        "generator_id": 23668,
+        "log_ratio": 2.6012258529663086,
+        "weight": 0.4380952503326973
+      },
+      {
+        "word": "depression",
+        "encoder_id": 6245,
+        "generator_id": 8862,
+        "log_ratio": 2.2675018310546875,
+        "weight": 0.3818898621098009
+      },
+      {
+        "word": "healthcare",
+        "encoder_id": 9871,
+        "generator_id": 11409,
+        "log_ratio": 3.25173282623291,
+        "weight": 0.5476528325670179
+      },
+      {
+        "word": "schizophrenia",
+        "encoder_id": 23683,
+        "generator_id": 22794,
+        "log_ratio": 3.7573628425598145,
+        "weight": 0.6328104163753817
+      },
+      {
+        "word": "disease",
+        "encoder_id": 4295,
+        "generator_id": 4369,
+        "log_ratio": 5.002331256866455,
+        "weight": 0.8424864614216068
+      },
+      {
+        "word": "dementia",
+        "encoder_id": 28767,
+        "generator_id": 27886,
+        "log_ratio": 3.4885902404785156,
+        "weight": 0.5875440661824128
+      },
+      {
+        "word": "addiction",
+        "encoder_id": 13449,
+        "generator_id": 13230,
+        "log_ratio": 3.15567684173584,
+        "weight": 0.5314752021139721
+      },
+      {
+        "word": "prevention",
+        "encoder_id": 9740,
+        "generator_id": 14196,
+        "log_ratio": 2.472202777862549,
+        "weight": 0.4163653431345898
+      },
+      {
+        "word": "illness",
+        "encoder_id": 7355,
+        "generator_id": 8526,
+        "log_ratio": 4.079806804656982,
+        "weight": 0.6871160308348637
+      },
+      {
+        "word": "medicine",
+        "encoder_id": 4200,
+        "generator_id": 9007,
+        "log_ratio": 3.8617916107177734,
+        "weight": 0.6503981807273027
+      },
+      {
+        "word": "therapy",
+        "encoder_id": 7242,
+        "generator_id": 9102,
+        "log_ratio": 2.9994616508483887,
+        "weight": 0.5051656323088106
+      },
+      {
+        "word": "medication",
+        "encoder_id": 14667,
+        "generator_id": 14103,
+        "log_ratio": 4.569429874420166,
+        "weight": 0.7695777444426839
+      },
+      {
+        "word": "mortality",
+        "encoder_id": 13356,
+        "generator_id": 12430,
+        "log_ratio": 2.961979866027832,
+        "weight": 0.49885299633175656
+      },
+      {
+        "word": "health",
+        "encoder_id": 2740,
+        "generator_id": 1535,
+        "log_ratio": 1.9018888473510742,
+        "weight": 0.3203137742672688
+      },
+      {
+        "word": "symptoms",
+        "encoder_id": 8030,
+        "generator_id": 7460,
+        "log_ratio": 4.396839141845703,
+        "weight": 0.7405102261008645
+      },
+      {
+        "word": "psychiatry",
+        "encoder_id": 18420,
+        "generator_id": 43557,
+        "log_ratio": 4.294066429138184,
+        "weight": 0.7232013725656639
+      },
+      {
+        "word": "pregnancy",
+        "encoder_id": 10032,
+        "generator_id": 10241,
+        "log_ratio": 2.3436031341552734,
+        "weight": 0.3947067497301038
+      },
+      {
+        "word": "malaria",
+        "encoder_id": 19132,
+        "generator_id": 33917,
+        "log_ratio": 4.07681131362915,
+        "weight": 0.6866115339299868
+      },
+      {
+        "word": "trauma",
+        "encoder_id": 12603,
+        "generator_id": 14649,
+        "log_ratio": 3.4288673400878906,
+        "weight": 0.5774856089487247
+      },
+      {
+        "word": "antibiotics",
+        "encoder_id": 24479,
+        "generator_id": 22392,
+        "log_ratio": 5.937580585479736,
+        "weight": 1.0
+      },
+      {
+        "word": "disability",
+        "encoder_id": 11980,
+        "generator_id": 14013,
+        "log_ratio": 1.5118284225463867,
+        "weight": 0.25462027854300456
+      },
+      {
+        "word": "pain",
+        "encoder_id": 3255,
+        "generator_id": 2356,
+        "log_ratio": 3.6556453704833984,
+        "weight": 0.6156792851659519
+      },
+      {
+        "word": "survival",
+        "encoder_id": 7691,
+        "generator_id": 9441,
+        "log_ratio": 1.3255281448364258,
+        "weight": 0.2232438155160344
+      },
+      {
+        "word": "patients",
+        "encoder_id": 5022,
+        "generator_id": 3871,
+        "log_ratio": 4.662782669067383,
+        "weight": 0.7853001069947829
+      },
+      {
+        "word": "infection",
+        "encoder_id": 8985,
+        "generator_id": 10280,
+        "log_ratio": 5.005776405334473,
+        "weight": 0.8430666890780435
+      },
+      {
+        "word": "alcoholism",
+        "encoder_id": 25519,
+        "generator_id": 46526,
+        "log_ratio": 2.8355846405029297,
+        "weight": 0.477565668319064
+      },
+      {
+        "word": "hospitals",
+        "encoder_id": 8323,
+        "generator_id": 11301,
+        "log_ratio": 3.874563694000244,
+        "weight": 0.6525492392432418
+      },
+      {
+        "word": "obesity",
+        "encoder_id": 24552,
+        "generator_id": 13825,
+        "log_ratio": 2.2330574989318848,
+        "weight": 0.37608879017032515
+      },
+      {
+        "word": "cure",
+        "encoder_id": 9526,
+        "generator_id": 13996,
+        "log_ratio": 4.955290794372559,
+        "weight": 0.8345639647385414
+      },
+      {
+        "word": "nutrition",
+        "encoder_id": 14266,
+        "generator_id": 16633,
+        "log_ratio": 1.8890414237976074,
+        "weight": 0.318150027035798
+      },
+      {
+        "word": "treatments",
+        "encoder_id": 13441,
+        "generator_id": 13820,
+        "log_ratio": 4.8369855880737305,
+        "weight": 0.8146391477873169
+      },
+      {
+        "word": "nursing",
+        "encoder_id": 8329,
+        "generator_id": 19167,
+        "log_ratio": 3.455893039703369,
+        "weight": 0.5820372439499522
+      },
+      {
+        "word": "homosexuality",
+        "encoder_id": 15949,
+        "generator_id": 19822,
+        "log_ratio": 1.642420768737793,
+        "weight": 0.27661448044247317
+      },
+      {
+        "word": "pathology",
+        "encoder_id": 19314,
+        "generator_id": 40572,
+        "log_ratio": 4.164431571960449,
+        "weight": 0.7013684297851054
+      },
+      {
+        "word": "chemotherapy",
+        "encoder_id": 27144,
+        "generator_id": 34696,
+        "log_ratio": 5.591135025024414,
+        "weight": 0.9416520659437365
+      },
+      {
+        "word": "healing",
+        "encoder_id": 8907,
+        "generator_id": 11516,
+        "log_ratio": 3.2201480865478516,
+        "weight": 0.5423333696594662
+      },
+      {
+        "word": "hygiene",
+        "encoder_id": 19548,
+        "generator_id": 33306,
+        "log_ratio": 2.114325523376465,
+        "weight": 0.356092097267196
+      },
+      {
+        "word": "genetics",
+        "encoder_id": 14471,
+        "generator_id": 25862,
+        "log_ratio": 1.9274282455444336,
+        "weight": 0.3246150882158855
+      },
+      {
+        "word": "longevity",
+        "encoder_id": 26906,
+        "generator_id": 28188,
+        "log_ratio": 2.125779151916504,
+        "weight": 0.35802110326132913
+      },
+      {
+        "word": "nurses",
+        "encoder_id": 11500,
+        "generator_id": 20669,
+        "log_ratio": 3.6506738662719727,
+        "weight": 0.6148419905575077
+      },
+      {
+        "word": "aging",
+        "encoder_id": 12520,
+        "generator_id": 14736,
+        "log_ratio": 1.6042070388793945,
+        "weight": 0.2701785711847783
+      },
+      {
+        "word": "doctors",
+        "encoder_id": 7435,
+        "generator_id": 7519,
+        "log_ratio": 4.472206115722656,
+        "weight": 0.7532034388988957
+      },
+      {
+        "word": "wellness",
+        "encoder_id": 25860,
+        "generator_id": 42506,
+        "log_ratio": 1.5840826034545898,
+        "weight": 0.26678923858792586
+      },
+      {
+        "word": "drugs",
+        "encoder_id": 5850,
+        "generator_id": 5010,
+        "log_ratio": 2.970431327819824,
+        "weight": 0.5002763811044467
+      },
+      {
+        "word": "fertility",
+        "encoder_id": 17376,
+        "generator_id": 21573,
+        "log_ratio": 2.161494255065918,
+        "weight": 0.36403619688999583
+      },
+      {
+        "word": "forgiveness",
+        "encoder_id": 17213,
+        "generator_id": 26027,
+        "log_ratio": 0.9728798866271973,
+        "weight": 0.16385123075320618
+      },
+      {
+        "word": "vaccines",
+        "encoder_id": 28896,
+        "generator_id": 18336,
+        "log_ratio": 4.178959369659424,
+        "weight": 0.7038151835579303
+      },
+      {
+        "word": "diseases",
+        "encoder_id": 7870,
+        "generator_id": 10040,
+        "log_ratio": 5.255748748779297,
+        "weight": 0.8851667228958797
+      },
+      {
+        "word": "anatomy",
+        "encoder_id": 13336,
+        "generator_id": 33449,
+        "log_ratio": 2.587207317352295,
+        "weight": 0.43573426585220104
+      },
+      {
+        "word": "medications",
+        "encoder_id": 20992,
+        "generator_id": 17638,
+        "log_ratio": 4.465404033660889,
+        "weight": 0.7520578406263599
+      },
+      {
+        "word": "asthma",
+        "encoder_id": 26180,
+        "generator_id": 28438,
+        "log_ratio": 3.9970059394836426,
+        "weight": 0.6731708112321474
+      },
+      {
+        "word": "smoking",
+        "encoder_id": 9422,
+        "generator_id": 9216,
+        "log_ratio": 1.3747148513793945,
+        "weight": 0.23152777997510282
+      },
+      {
+        "word": "inflammation",
+        "encoder_id": 21733,
+        "generator_id": 20881,
+        "log_ratio": 4.178340911865234,
+        "weight": 0.7037110236589131
+      }
+    ],
+    "sports": [
+      {
+        "word": "statistics",
+        "encoder_id": 6747,
+        "generator_id": 7869,
+        "log_ratio": 3.7513222694396973,
+        "weight": 0.6193472926647852
+      },
+      {
+        "word": "coaching",
+        "encoder_id": 7748,
+        "generator_id": 13101,
+        "log_ratio": 3.585071325302124,
+        "weight": 0.5918990851371633
+      },
+      {
+        "word": "football",
+        "encoder_id": 2374,
+        "generator_id": 4346,
+        "log_ratio": 4.9746551513671875,
+        "weight": 0.8213208513275462
+      },
+      {
+        "word": "coaches",
+        "encoder_id": 7850,
+        "generator_id": 11070,
+        "log_ratio": 5.408818244934082,
+        "weight": 0.8930016393969186
+      },
+      {
+        "word": "results",
+        "encoder_id": 3463,
+        "generator_id": 2482,
+        "log_ratio": 3.9719128608703613,
+        "weight": 0.6557670336992742
+      },
+      {
+        "word": "scouting",
+        "encoder_id": 14299,
+        "generator_id": 27088,
+        "log_ratio": 1.5061964988708496,
+        "weight": 0.24867464237781203
+      },
+      {
+        "word": "soccer",
+        "encoder_id": 4715,
+        "generator_id": 11783,
+        "log_ratio": 4.869646072387695,
+        "weight": 0.8039837408102765
+      },
+      {
+        "word": "players",
+        "encoder_id": 2867,
+        "generator_id": 1938,
+        "log_ratio": 5.692698001861572,
+        "weight": 0.9398704889030526
+      },
+      {
+        "word": "sports",
+        "encoder_id": 2998,
+        "generator_id": 5701,
+        "log_ratio": 3.3231453895568848,
+        "weight": 0.5486548348353266
+      },
+      {
+        "word": "scoring",
+        "encoder_id": 4577,
+        "generator_id": 9689,
+        "log_ratio": 4.714271068572998,
+        "weight": 0.7783311625862289
+      },
+      {
+        "word": "basketball",
+        "encoder_id": 3455,
+        "generator_id": 9669,
+        "log_ratio": 4.0480217933654785,
+        "weight": 0.6683326993240243
+      },
+      {
+        "word": "tactics",
+        "encoder_id": 9887,
+        "generator_id": 10815,
+        "log_ratio": 3.2063355445861816,
+        "weight": 0.5293694053139637
+      },
+      {
+        "word": "athletics",
+        "encoder_id": 6482,
+        "generator_id": 35691,
+        "log_ratio": 3.7252349853515625,
+        "weight": 0.6150402543427014
+      },
+      {
+        "word": "doping",
+        "encoder_id": 23799,
+        "generator_id": 42631,
+        "log_ratio": 3.705479145050049,
+        "weight": 0.6117785441172858
+      },
+      {
+        "word": "matches",
+        "encoder_id": 3503,
+        "generator_id": 7466,
+        "log_ratio": 4.870314598083496,
+        "weight": 0.8040941151129974
+      },
+      {
+        "word": "competition",
+        "encoder_id": 2971,
+        "generator_id": 5449,
+        "log_ratio": 2.1247992515563965,
+        "weight": 0.3508066141446637
+      },
+      {
+        "word": "referees",
+        "encoder_id": 25118,
+        "generator_id": 42692,
+        "log_ratio": 5.412956237792969,
+        "weight": 0.8936848264147592
+      },
+      {
+        "word": "goals",
+        "encoder_id": 3289,
+        "generator_id": 4661,
+        "log_ratio": 2.160440444946289,
+        "weight": 0.35669101304400674
+      },
+      {
+        "word": "stats",
+        "encoder_id": 26319,
+        "generator_id": 9756,
+        "log_ratio": 4.576869964599609,
+        "weight": 0.7556460943242101
+      },
+      {
+        "word": "teams",
+        "encoder_id": 2780,
+        "generator_id": 3466,
+        "log_ratio": 4.6989946365356445,
+        "weight": 0.7758090074248368
+      },
+      {
+        "word": "qualification",
+        "encoder_id": 8263,
+        "generator_id": 28587,
+        "log_ratio": 4.149322509765625,
+        "weight": 0.6850575552391107
+      },
+      {
+        "word": "sport",
+        "encoder_id": 4368,
+        "generator_id": 6332,
+        "log_ratio": 2.9548425674438477,
+        "weight": 0.48784764756304244
+      },
+      {
+        "word": "baseball",
+        "encoder_id": 3598,
+        "generator_id": 9283,
+        "log_ratio": 4.236603260040283,
+        "weight": 0.6994676998499162
+      },
+      {
+        "word": "discipline",
+        "encoder_id": 9009,
+        "generator_id": 12883,
+        "log_ratio": 2.1415700912475586,
+        "weight": 0.35357549759758755
+      },
+      {
+        "word": "athletes",
+        "encoder_id": 7576,
+        "generator_id": 10856,
+        "log_ratio": 4.084949493408203,
+        "weight": 0.674429501838732
+      },
+      {
+        "word": "history",
+        "encoder_id": 2381,
+        "generator_id": 2106,
+        "log_ratio": 0.6040401458740234,
+        "weight": 0.09972766990872155
+      },
+      {
+        "word": "competitions",
+        "encoder_id": 6479,
+        "generator_id": 24174,
+        "log_ratio": 2.9151034355163574,
+        "weight": 0.4812866746568635
+      },
+      {
+        "word": "gameplay",
+        "encoder_id": 11247,
+        "generator_id": 11327,
+        "log_ratio": 2.7886929512023926,
+        "weight": 0.460416169378736
+      },
+      {
+        "word": "transfers",
+        "encoder_id": 15210,
+        "generator_id": 16395,
+        "log_ratio": 4.4046854972839355,
+        "weight": 0.7272182558151985
+      },
+      {
+        "word": "selection",
+        "encoder_id": 4989,
+        "generator_id": 6356,
+        "log_ratio": 2.259065628051758,
+        "weight": 0.37297413556924486
+      },
+      {
+        "word": "recruiting",
+        "encoder_id": 14357,
+        "generator_id": 16517,
+        "log_ratio": 3.0209460258483887,
+        "weight": 0.4987613987840877
+      },
+      {
+        "word": "performance",
+        "encoder_id": 2836,
+        "generator_id": 2854,
+        "log_ratio": 0.947786808013916,
+        "weight": 0.15648060907720784
+      },
+      {
+        "word": "games",
+        "encoder_id": 2399,
+        "generator_id": 1830,
+        "log_ratio": 2.848422050476074,
+        "weight": 0.47027750713417926
+      },
+      {
+        "word": "pitchers",
+        "encoder_id": 23232,
+        "generator_id": 25259,
+        "log_ratio": 6.056896209716797,
+        "weight": 1.0
+      },
+      {
+        "word": "training",
+        "encoder_id": 2731,
+        "generator_id": 3047,
+        "log_ratio": 1.213496208190918,
+        "weight": 0.20034951337686163
+      },
+      {
+        "word": "participation",
+        "encoder_id": 6577,
+        "generator_id": 10270,
+        "log_ratio": 0.3805413246154785,
+        "weight": 0.06282777703949984
+      },
+      {
+        "word": "boxing",
+        "encoder_id": 8362,
+        "generator_id": 21576,
+        "log_ratio": 3.8237485885620117,
+        "weight": 0.6313049549087121
+      },
+      {
+        "word": "eligibility",
+        "encoder_id": 11395,
+        "generator_id": 20069,
+        "log_ratio": 2.5934500694274902,
+        "weight": 0.42818136214170865
+      },
+      {
+        "word": "relegation",
+        "encoder_id": 9591,
+        "generator_id": 47652,
+        "log_ratio": 3.8128108978271484,
+        "weight": 0.6294991305465055
+      },
+      {
+        "word": "injuries",
+        "encoder_id": 6441,
+        "generator_id": 6821,
+        "log_ratio": 4.064525127410889,
+        "weight": 0.6710574173105955
+      },
+      {
+        "word": "classification",
+        "encoder_id": 5579,
+        "generator_id": 17923,
+        "log_ratio": 1.4453668594360352,
+        "weight": 0.238631604272383
+      },
+      {
+        "word": "attendance",
+        "encoder_id": 5270,
+        "generator_id": 14858,
+        "log_ratio": 1.5505056381225586,
+        "weight": 0.25599012834909646
+      },
+      {
+        "word": "tournaments",
+        "encoder_id": 8504,
+        "generator_id": 18130,
+        "log_ratio": 4.670157432556152,
+        "weight": 0.7710479544067531
+      },
+      {
+        "word": "injury",
+        "encoder_id": 4544,
+        "generator_id": 5095,
+        "log_ratio": 2.842195510864258,
+        "weight": 0.4692494988282374
+      },
+      {
+        "word": "fitness",
+        "encoder_id": 10516,
+        "generator_id": 13547,
+        "log_ratio": 1.41033935546875,
+        "weight": 0.23284852614879023
+      },
+      {
+        "word": "technique",
+        "encoder_id": 6028,
+        "generator_id": 8173,
+        "log_ratio": 1.020608901977539,
+        "weight": 0.1685036141679667
+      },
+      {
+        "word": "rules",
+        "encoder_id": 3513,
+        "generator_id": 3173,
+        "log_ratio": 1.9533519744873047,
+        "weight": 0.32250048652866675
+      },
+      {
+        "word": "coach",
+        "encoder_id": 2873,
+        "generator_id": 3985,
+        "log_ratio": 4.655085563659668,
+        "weight": 0.7685595728372777
+      },
+      {
+        "word": "cricket",
+        "encoder_id": 4533,
+        "generator_id": 18836,
+        "log_ratio": 3.3553895950317383,
+        "weight": 0.5539783874204156
+      },
+      {
+        "word": "recruitment",
+        "encoder_id": 15680,
+        "generator_id": 19624,
+        "log_ratio": 1.2523870468139648,
+        "weight": 0.2067704321571201
+      },
+      {
+        "word": "cycling",
+        "encoder_id": 9670,
+        "generator_id": 16259,
+        "log_ratio": 0.8583741188049316,
+        "weight": 0.1417184790830462
+      },
+      {
+        "word": "volleyball",
+        "encoder_id": 7454,
+        "generator_id": 50196,
+        "log_ratio": 3.2685160636901855,
+        "weight": 0.5396354750881578
+      },
+      {
+        "word": "bowling",
+        "encoder_id": 9116,
+        "generator_id": 33564,
+        "log_ratio": 3.926194667816162,
+        "weight": 0.6482189114480038
+      },
+      {
+        "word": "goal",
+        "encoder_id": 3125,
+        "generator_id": 3061,
+        "log_ratio": 2.451852321624756,
+        "weight": 0.4048034235243066
+      },
+      {
+        "word": "team",
+        "encoder_id": 2136,
+        "generator_id": 1074,
+        "log_ratio": 4.145195007324219,
+        "weight": 0.6843761002003428
+      },
+      {
+        "word": "hockey",
+        "encoder_id": 3873,
+        "generator_id": 12217,
+        "log_ratio": 3.9994430541992188,
+        "weight": 0.6603122978701695
+      },
+      {
+        "word": "shooting",
+        "encoder_id": 5008,
+        "generator_id": 4395,
+        "log_ratio": 2.295635223388672,
+        "weight": 0.3790118146165178
+      },
+      {
+        "word": "kicking",
+        "encoder_id": 10209,
+        "generator_id": 17997,
+        "log_ratio": 4.094732284545898,
+        "weight": 0.6760446510503036
+      },
+      {
+        "word": "preparation",
+        "encoder_id": 7547,
+        "generator_id": 11824,
+        "log_ratio": 0.3777341842651367,
+        "weight": 0.06236431518492183
+      },
+      {
+        "word": "competitors",
+        "encoder_id": 10159,
+        "generator_id": 13861,
+        "log_ratio": 2.9858312606811523,
+        "weight": 0.49296391374366333
+      },
+      {
+        "word": "preseason",
+        "encoder_id": 20038,
+        "generator_id": 18913,
+        "log_ratio": 4.5221076011657715,
+        "weight": 0.7466047699333471
+      },
+      {
+        "word": "defense",
+        "encoder_id": 3639,
+        "generator_id": 3761,
+        "log_ratio": 2.6730966567993164,
+        "weight": 0.4413310983455506
+      },
+      {
+        "word": "achievements",
+        "encoder_id": 10106,
+        "generator_id": 16970,
+        "log_ratio": 1.6615915298461914,
+        "weight": 0.27433052710736194
+      },
+      {
+        "word": "scores",
+        "encoder_id": 7644,
+        "generator_id": 8198,
+        "log_ratio": 3.8115692138671875,
+        "weight": 0.6292941272053605
+      }
+    ],
+    "random_0": [
+      {
+        "generator_id": 44986,
+        "word": " unicorn",
+        "weight": 0.32031378149986267
+      },
+      {
+        "generator_id": 3624,
+        "word": " eight",
+        "weight": 0.6156792640686035
+      },
+      {
+        "generator_id": 11206,
+        "word": " adopt",
+        "weight": 0.768893837928772
+      },
+      {
+        "generator_id": 8152,
+        "word": " Cry",
+        "weight": 0.7853001356124878
+      },
+      {
+        "generator_id": 41642,
+        "word": " powdered",
+        "weight": 0.8424864411354065
+      },
+      {
+        "generator_id": 8611,
+        "word": " transaction",
+        "weight": 0.6674752831459045
+      },
+      {
+        "generator_id": 28016,
+        "word": " Whereas",
+        "weight": 0.5002763867378235
+      },
+      {
+        "generator_id": 27220,
+        "word": " unofficial",
+        "weight": 0.3200142979621887
+      },
+      {
+        "generator_id": 8990,
+        "word": " Children",
+        "weight": 0.7405102252960205
+      },
+      {
+        "generator_id": 34657,
+        "word": " analogous",
+        "weight": 0.7532034516334534
+      },
+      {
+        "generator_id": 40072,
+        "word": " Crest",
+        "weight": 0.4941752851009369
+      },
+      {
+        "generator_id": 43310,
+        "word": " Britons",
+        "weight": 0.4150274991989136
+      },
+      {
+        "generator_id": 29916,
+        "word": " Gateway",
+        "weight": 0.7725131511688232
+      },
+      {
+        "generator_id": 19936,
+        "word": " discontin",
+        "weight": 0.6871160268783569
+      },
+      {
+        "generator_id": 7365,
+        "word": " bat",
+        "weight": 0.38188984990119934
+      },
+      {
+        "generator_id": 18655,
+        "word": " Rah",
+        "weight": 0.6503981947898865
+      },
+      {
+        "generator_id": 7111,
+        "word": " exposure",
+        "weight": 0.5051656365394592
+      },
+      {
+        "generator_id": 44263,
+        "word": " sleeps",
+        "weight": 0.23152777552604675
+      },
+      {
+        "generator_id": 34372,
+        "word": " egregious",
+        "weight": 0.2232438176870346
+      },
+      {
+        "generator_id": 5352,
+        "word": " strateg",
+        "weight": 0.8851667046546936
+      },
+      {
+        "generator_id": 17488,
+        "word": " morph",
+        "weight": 0.39470675587654114
+      },
+      {
+        "generator_id": 1692,
+        "word": " human",
+        "weight": 0.8430666923522949
+      },
+      {
+        "generator_id": 13843,
+        "word": " imagination",
+        "weight": 0.6525492668151855
+      },
+      {
+        "generator_id": 41431,
+        "word": " tangled",
+        "weight": 0.5476528406143188
+      },
+      {
+        "generator_id": 7956,
+        "word": " frag",
+        "weight": 0.5423333644866943
+      },
+      {
+        "generator_id": 36997,
+        "word": " Jos\u00e9",
+        "weight": 0.49885299801826477
+      },
+      {
+        "generator_id": 36407,
+        "word": " Gloves",
+        "weight": 0.7151690721511841
+      },
+      {
+        "generator_id": 30137,
+        "word": " disparity",
+        "weight": 0.5314751863479614
+      },
+      {
+        "generator_id": 32010,
+        "word": " theatrical",
+        "weight": 0.8175879716873169
+      },
+      {
+        "generator_id": 15189,
+        "word": " fart",
+        "weight": 0.814639151096344
+      },
+      {
+        "generator_id": 29543,
+        "word": " ensuing",
+        "weight": 0.37608879804611206
+      },
+      {
+        "generator_id": 45122,
+        "word": " Lancet",
+        "weight": 0.8345639705657959
+      },
+      {
+        "generator_id": 46914,
+        "word": " commenter",
+        "weight": 0.2546202838420868
+      },
+      {
+        "generator_id": 29856,
+        "word": " mun",
+        "weight": 0.7695777416229248
+      },
+      {
+        "generator_id": 27126,
+        "word": " essays",
+        "weight": 0.4163653552532196
+      },
+      {
+        "generator_id": 15228,
+        "word": " wreck",
+        "weight": 0.5774856209754944
+      },
+      {
+        "generator_id": 1981,
+        "word": " individual",
+        "weight": 0.27017855644226074
+      },
+      {
+        "generator_id": 24281,
+        "word": " sober",
+        "weight": 0.26213809847831726
+      },
+      {
+        "generator_id": 26701,
+        "word": " Workshop",
+        "weight": 0.31815001368522644
+      },
+      {
+        "generator_id": 41398,
+        "word": " Ashton",
+        "weight": 0.7520578503608704
+      },
+      {
+        "generator_id": 41831,
+        "word": " reincarn",
+        "weight": 0.7038151621818542
+      },
+      {
+        "generator_id": 41844,
+        "word": " Ranked",
+        "weight": 0.5820372700691223
+      },
+      {
+        "generator_id": 15294,
+        "word": " resume",
+        "weight": 0.2766144871711731
+      },
+      {
+        "generator_id": 34800,
+        "word": " ascend",
+        "weight": 0.6148419976234436
+      },
+      {
+        "generator_id": 15690,
+        "word": " Array",
+        "weight": 0.7037110328674316
+      },
+      {
+        "generator_id": 2814,
+        "word": " exam",
+        "weight": 0.3640362024307251
+      },
+      {
+        "generator_id": 31320,
+        "word": " precautions",
+        "weight": 1.0
+      },
+      {
+        "generator_id": 18978,
+        "word": " concludes",
+        "weight": 0.6328104138374329
+      },
+      {
+        "generator_id": 24296,
+        "word": " backyard",
+        "weight": 0.43809524178504944
+      },
+      {
+        "generator_id": 42264,
+        "word": " Kahn",
+        "weight": 0.32461509108543396
+      },
+      {
+        "generator_id": 14160,
+        "word": " Chronicle",
+        "weight": 0.16385123133659363
+      },
+      {
+        "generator_id": 46716,
+        "word": " beetles",
+        "weight": 0.5875440835952759
+      },
+      {
+        "generator_id": 6617,
+        "word": " proof",
+        "weight": 0.3580211102962494
+      },
+      {
+        "generator_id": 44348,
+        "word": " Carlton",
+        "weight": 0.673170804977417
+      },
+      {
+        "generator_id": 31561,
+        "word": " Windsor",
+        "weight": 0.5276843905448914
+      },
+      {
+        "generator_id": 2161,
+        "word": " applic",
+        "weight": 0.35609209537506104
+      },
+      {
+        "generator_id": 35451,
+        "word": " Magnus",
+        "weight": 0.43573427200317383
+      },
+      {
+        "generator_id": 32145,
+        "word": " Dodd",
+        "weight": 0.686611533164978
+      },
+      {
+        "generator_id": 48308,
+        "word": " coughing",
+        "weight": 0.9416520595550537
+      },
+      {
+        "generator_id": 45919,
+        "word": " Laos",
+        "weight": 0.7013684511184692
+      },
+      {
+        "generator_id": 3944,
+        "word": " Bel",
+        "weight": 0.2667892277240753
+      },
+      {
+        "generator_id": 26298,
+        "word": " trilogy",
+        "weight": 0.7232013940811157
+      },
+      {
+        "generator_id": 26326,
+        "word": " Alleg",
+        "weight": 0.9383209347724915
+      },
+      {
+        "generator_id": 17898,
+        "word": " portal",
+        "weight": 0.4775656759738922
+      }
+    ],
+    "random_1": [
+      {
+        "generator_id": 7173,
+        "word": " closely",
+        "weight": 0.32031378149986267
+      },
+      {
+        "generator_id": 46877,
+        "word": " hegemony",
+        "weight": 0.6156792640686035
+      },
+      {
+        "generator_id": 45790,
+        "word": " IST",
+        "weight": 0.768893837928772
+      },
+      {
+        "generator_id": 5961,
+        "word": " Pan",
+        "weight": 0.7853001356124878
+      },
+      {
+        "generator_id": 41752,
+        "word": " PASS",
+        "weight": 0.8424864411354065
+      },
+      {
+        "generator_id": 7740,
+        "word": " Asian",
+        "weight": 0.6674752831459045
+      },
+      {
+        "generator_id": 11810,
+        "word": " arguing",
+        "weight": 0.5002763867378235
+      },
+      {
+        "generator_id": 24803,
+        "word": " employs",
+        "weight": 0.3200142979621887
+      },
+      {
+        "generator_id": 47393,
+        "word": " proletarian",
+        "weight": 0.7405102252960205
+      },
+      {
+        "generator_id": 5315,
+        "word": " Color",
+        "weight": 0.7532034516334534
+      },
+      {
+        "generator_id": 48089,
+        "word": " glide",
+        "weight": 0.4941752851009369
+      },
+      {
+        "generator_id": 35015,
+        "word": " Eisenhower",
+        "weight": 0.4150274991989136
+      },
+      {
+        "generator_id": 36356,
+        "word": " Spawn",
+        "weight": 0.7725131511688232
+      },
+      {
+        "generator_id": 44442,
+        "word": " Goodbye",
+        "weight": 0.6871160268783569
+      },
+      {
+        "generator_id": 6219,
+        "word": " Richard",
+        "weight": 0.38188984990119934
+      },
+      {
+        "generator_id": 35186,
+        "word": " residue",
+        "weight": 0.6503981947898865
+      },
+      {
+        "generator_id": 20462,
+        "word": " commissioned",
+        "weight": 0.5051656365394592
+      },
+      {
+        "generator_id": 11951,
+        "word": " Hig",
+        "weight": 0.23152777552604675
+      },
+      {
+        "generator_id": 35456,
+        "word": " flowed",
+        "weight": 0.2232438176870346
+      },
+      {
+        "generator_id": 31918,
+        "word": " Rafael",
+        "weight": 0.8851667046546936
+      },
+      {
+        "generator_id": 10439,
+        "word": " generations",
+        "weight": 0.39470675587654114
+      },
+      {
+        "generator_id": 31088,
+        "word": " groundbreaking",
+        "weight": 0.8430666923522949
+      },
+      {
+        "generator_id": 27232,
+        "word": " Mickey",
+        "weight": 0.6525492668151855
+      },
+      {
+        "generator_id": 31650,
+        "word": " novelty",
+        "weight": 0.5476528406143188
+      },
+      {
+        "generator_id": 13935,
+        "word": " betray",
+        "weight": 0.5423333644866943
+      },
+      {
+        "generator_id": 20455,
+        "word": " Minneapolis",
+        "weight": 0.49885299801826477
+      },
+      {
+        "generator_id": 26172,
+        "word": " chased",
+        "weight": 0.7151690721511841
+      },
+      {
+        "generator_id": 6190,
+        "word": " advanced",
+        "weight": 0.5314751863479614
+      },
+      {
+        "generator_id": 31348,
+        "word": " spared",
+        "weight": 0.8175879716873169
+      },
+      {
+        "generator_id": 15229,
+        "word": " doubled",
+        "weight": 0.814639151096344
+      },
+      {
+        "generator_id": 25499,
+        "word": " HDMI",
+        "weight": 0.37608879804611206
+      },
+      {
+        "generator_id": 33393,
+        "word": " compiling",
+        "weight": 0.8345639705657959
+      },
+      {
+        "generator_id": 43868,
+        "word": " Meadow",
+        "weight": 0.2546202838420868
+      },
+      {
+        "generator_id": 21309,
+        "word": " Wag",
+        "weight": 0.7695777416229248
+      },
+      {
+        "generator_id": 24665,
+        "word": " disposition",
+        "weight": 0.4163653552532196
+      },
+      {
+        "generator_id": 7756,
+        "word": " tournament",
+        "weight": 0.5774856209754944
+      },
+      {
+        "generator_id": 43359,
+        "word": " queues",
+        "weight": 0.27017855644226074
+      },
+      {
+        "generator_id": 3331,
+        "word": " bank",
+        "weight": 0.26213809847831726
+      },
+      {
+        "generator_id": 5415,
+        "word": " maximum",
+        "weight": 0.31815001368522644
+      },
+      {
+        "generator_id": 33713,
+        "word": " overrun",
+        "weight": 0.7520578503608704
+      },
+      {
+        "generator_id": 46217,
+        "word": " Kenobi",
+        "weight": 0.7038151621818542
+      },
+      {
+        "generator_id": 1165,
+        "word": " too",
+        "weight": 0.5820372700691223
+      },
+      {
+        "generator_id": 18272,
+        "word": " Feed",
+        "weight": 0.2766144871711731
+      },
+      {
+        "generator_id": 31243,
+        "word": " MET",
+        "weight": 0.6148419976234436
+      },
+      {
+        "generator_id": 34983,
+        "word": " Bitcoins",
+        "weight": 0.7037110328674316
+      },
+      {
+        "generator_id": 22962,
+        "word": " Derby",
+        "weight": 0.3640362024307251
+      },
+      {
+        "generator_id": 25261,
+        "word": " FINAL",
+        "weight": 1.0
+      },
+      {
+        "generator_id": 22945,
+        "word": " Welsh",
+        "weight": 0.6328104138374329
+      },
+      {
+        "generator_id": 16441,
+        "word": " envelop",
+        "weight": 0.43809524178504944
+      },
+      {
+        "generator_id": 20157,
+        "word": " allocation",
+        "weight": 0.32461509108543396
+      },
+      {
+        "generator_id": 18876,
+        "word": " distinguished",
+        "weight": 0.16385123133659363
+      },
+      {
+        "generator_id": 21035,
+        "word": " Anything",
+        "weight": 0.5875440835952759
+      },
+      {
+        "generator_id": 6623,
+        "word": " resident",
+        "weight": 0.3580211102962494
+      },
+      {
+        "generator_id": 6509,
+        "word": " warning",
+        "weight": 0.673170804977417
+      },
+      {
+        "generator_id": 13406,
+        "word": " Ancient",
+        "weight": 0.5276843905448914
+      },
+      {
+        "generator_id": 38633,
+        "word": " Albuquerque",
+        "weight": 0.35609209537506104
+      },
+      {
+        "generator_id": 25407,
+        "word": " cracking",
+        "weight": 0.43573427200317383
+      },
+      {
+        "generator_id": 40987,
+        "word": " scorn",
+        "weight": 0.686611533164978
+      },
+      {
+        "generator_id": 32053,
+        "word": " Admin",
+        "weight": 0.9416520595550537
+      },
+      {
+        "generator_id": 42677,
+        "word": " bullies",
+        "weight": 0.7013684511184692
+      },
+      {
+        "generator_id": 34705,
+        "word": " Ernest",
+        "weight": 0.2667892277240753
+      },
+      {
+        "generator_id": 31154,
+        "word": " Nielsen",
+        "weight": 0.7232013940811157
+      },
+      {
+        "generator_id": 10650,
+        "word": " guests",
+        "weight": 0.9383209347724915
+      },
+      {
+        "generator_id": 1311,
+        "word": " hum",
+        "weight": 0.4775656759738922
+      }
+    ],
+    "random_2": [
+      {
+        "generator_id": 40522,
+        "word": " datasets",
+        "weight": 0.32031378149986267
+      },
+      {
+        "generator_id": 27023,
+        "word": " acclaimed",
+        "weight": 0.6156792640686035
+      },
+      {
+        "generator_id": 10270,
+        "word": " participation",
+        "weight": 0.768893837928772
+      },
+      {
+        "generator_id": 20936,
+        "word": " illustration",
+        "weight": 0.7853001356124878
+      },
+      {
+        "generator_id": 10330,
+        "word": " margin",
+        "weight": 0.8424864411354065
+      },
+      {
+        "generator_id": 30285,
+        "word": " paranoid",
+        "weight": 0.6674752831459045
+      },
+      {
+        "generator_id": 19717,
+        "word": " Agriculture",
+        "weight": 0.5002763867378235
+      },
+      {
+        "generator_id": 5339,
+        "word": " capacity",
+        "weight": 0.3200142979621887
+      },
+      {
+        "generator_id": 8574,
+        "word": " stored",
+        "weight": 0.7405102252960205
+      },
+      {
+        "generator_id": 13257,
+        "word": " museum",
+        "weight": 0.7532034516334534
+      },
+      {
+        "generator_id": 7312,
+        "word": " Seattle",
+        "weight": 0.4941752851009369
+      },
+      {
+        "generator_id": 42809,
+        "word": " solder",
+        "weight": 0.4150274991989136
+      },
+      {
+        "generator_id": 25339,
+        "word": " Grab",
+        "weight": 0.7725131511688232
+      },
+      {
+        "generator_id": 44954,
+        "word": " Pyro",
+        "weight": 0.6871160268783569
+      },
+      {
+        "generator_id": 13570,
+        "word": " printing",
+        "weight": 0.38188984990119934
+      },
+      {
+        "generator_id": 6567,
+        "word": " sector",
+        "weight": 0.6503981947898865
+      },
+      {
+        "generator_id": 46523,
+        "word": " Presence",
+        "weight": 0.5051656365394592
+      },
+      {
+        "generator_id": 41190,
+        "word": " CPC",
+        "weight": 0.23152777552604675
+      },
+      {
+        "generator_id": 47485,
+        "word": " Dickinson",
+        "weight": 0.2232438176870346
+      },
+      {
+        "generator_id": 45295,
+        "word": " contraceptives",
+        "weight": 0.8851667046546936
+      },
+      {
+        "generator_id": 40945,
+        "word": " threaded",
+        "weight": 0.39470675587654114
+      },
+      {
+        "generator_id": 48041,
+        "word": " Ong",
+        "weight": 0.8430666923522949
+      },
+      {
+        "generator_id": 24980,
+        "word": " Omar",
+        "weight": 0.6525492668151855
+      },
+      {
+        "generator_id": 40770,
+        "word": " blister",
+        "weight": 0.5476528406143188
+      },
+      {
+        "generator_id": 4898,
+        "word": " wood",
+        "weight": 0.5423333644866943
+      },
+      {
+        "generator_id": 3278,
+        "word": " poll",
+        "weight": 0.49885299801826477
+      },
+      {
+        "generator_id": 12015,
+        "word": " evac",
+        "weight": 0.7151690721511841
+      },
+      {
+        "generator_id": 9844,
+        "word": " Philipp",
+        "weight": 0.5314751863479614
+      },
+      {
+        "generator_id": 44337,
+        "word": " upbeat",
+        "weight": 0.8175879716873169
+      },
+      {
+        "generator_id": 36779,
+        "word": " Kendall",
+        "weight": 0.814639151096344
+      },
+      {
+        "generator_id": 27443,
+        "word": " Clara",
+        "weight": 0.37608879804611206
+      },
+      {
+        "generator_id": 30220,
+        "word": " corrobor",
+        "weight": 0.8345639705657959
+      },
+      {
+        "generator_id": 27758,
+        "word": " Split",
+        "weight": 0.2546202838420868
+      },
+      {
+        "generator_id": 34466,
+        "word": " discrepancy",
+        "weight": 0.7695777416229248
+      },
+      {
+        "generator_id": 49592,
+        "word": " anesthesia",
+        "weight": 0.4163653552532196
+      },
+      {
+        "generator_id": 21005,
+        "word": " salvation",
+        "weight": 0.5774856209754944
+      },
+      {
+        "generator_id": 31240,
+        "word": " stereotype",
+        "weight": 0.27017855644226074
+      },
+      {
+        "generator_id": 17004,
+        "word": " merit",
+        "weight": 0.26213809847831726
+      },
+      {
+        "generator_id": 36969,
+        "word": " Judgment",
+        "weight": 0.31815001368522644
+      },
+      {
+        "generator_id": 16512,
+        "word": " closure",
+        "weight": 0.7520578503608704
+      },
+      {
+        "generator_id": 39694,
+        "word": " ducks",
+        "weight": 0.7038151621818542
+      },
+      {
+        "generator_id": 4404,
+        "word": " defend",
+        "weight": 0.5820372700691223
+      },
+      {
+        "generator_id": 16217,
+        "word": " immun",
+        "weight": 0.2766144871711731
+      },
+      {
+        "generator_id": 37808,
+        "word": " bravery",
+        "weight": 0.6148419976234436
+      },
+      {
+        "generator_id": 21919,
+        "word": " kidney",
+        "weight": 0.7037110328674316
+      },
+      {
+        "generator_id": 23746,
+        "word": " brakes",
+        "weight": 0.3640362024307251
+      },
+      {
+        "generator_id": 42653,
+        "word": " recal",
+        "weight": 1.0
+      },
+      {
+        "generator_id": 27597,
+        "word": " regeneration",
+        "weight": 0.6328104138374329
+      },
+      {
+        "generator_id": 4332,
+        "word": " Press",
+        "weight": 0.43809524178504944
+      },
+      {
+        "generator_id": 23782,
+        "word": " Scientists",
+        "weight": 0.32461509108543396
+      },
+      {
+        "generator_id": 25027,
+        "word": " detainees",
+        "weight": 0.16385123133659363
+      },
+      {
+        "generator_id": 36554,
+        "word": " Eur",
+        "weight": 0.5875440835952759
+      },
+      {
+        "generator_id": 27388,
+        "word": " hinted",
+        "weight": 0.3580211102962494
+      },
+      {
+        "generator_id": 26668,
+        "word": " collectors",
+        "weight": 0.673170804977417
+      },
+      {
+        "generator_id": 7236,
+        "word": " Never",
+        "weight": 0.5276843905448914
+      },
+      {
+        "generator_id": 25376,
+        "word": " Goal",
+        "weight": 0.35609209537506104
+      },
+      {
+        "generator_id": 26722,
+        "word": " Drugs",
+        "weight": 0.43573427200317383
+      },
+      {
+        "generator_id": 15420,
+        "word": " Clar",
+        "weight": 0.686611533164978
+      },
+      {
+        "generator_id": 24530,
+        "word": " Bottom",
+        "weight": 0.9416520595550537
+      },
+      {
+        "generator_id": 24654,
+        "word": " readings",
+        "weight": 0.7013684511184692
+      },
+      {
+        "generator_id": 1825,
+        "word": " polic",
+        "weight": 0.2667892277240753
+      },
+      {
+        "generator_id": 45930,
+        "word": " nont",
+        "weight": 0.7232013940811157
+      },
+      {
+        "generator_id": 18044,
+        "word": " breathe",
+        "weight": 0.9383209347724915
+      },
+      {
+        "generator_id": 9706,
+        "word": " execution",
+        "weight": 0.4775656759738922
+      }
+    ]
+  },
+  "selected_config": {
+    "strength": 4.0,
+    "once_per_token": false,
+    "quality_count": 1,
+    "semantic_count": 1,
+    "medical_gain": 0.0884267813526094
+  },
+  "baseline_restored": true,
+  "validation_passes": 1,
+  "success": false,
+  "conclusion": "1/4 prompts pass all controls. This tests lexical logit steering, not unaligned hidden-state injection."
+}

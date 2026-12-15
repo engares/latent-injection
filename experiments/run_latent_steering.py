@@ -1,5 +1,6 @@
 import argparse
 import json
+from dataclasses import asdict
 from pathlib import Path
 import sys
 
@@ -23,8 +24,15 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--similarity-target", type=float, default=0.7)
     parser.add_argument("--update-interval", type=int, default=1)
     parser.add_argument("--pooling", choices=("cls", "mean"), default="cls")
+    parser.add_argument("--steering-direction", choices=("target", "random", "contrastive"), default="target")
+    parser.add_argument("--target-examples", nargs="+", help="Texts whose encoder embeddings are averaged.")
+    parser.add_argument("--contrast-examples", nargs="+", help="Neutral examples subtracted for contrastive steering.")
+    parser.add_argument("--injection-steps", type=int, default=None, help="Inject only during the first N generated tokens.")
+    parser.add_argument("--intervention-operator", choices=("legacy_add", "add", "angular", "multiply", "replace"), default="legacy_add")
+    parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--device", default=None)
     parser.add_argument("--local-files-only", action="store_true")
+    parser.add_argument("--output", type=Path, help="Save config and result as JSON.")
     return parser
 
 
@@ -44,6 +52,12 @@ def main() -> int:
         encoder_model_name=args.encoder_model,
         device=args.device,
         local_files_only=args.local_files_only,
+        steering_direction=args.steering_direction,
+        target_examples=args.target_examples,
+        contrast_examples=args.contrast_examples,
+        injection_steps=args.injection_steps,
+        seed=args.seed,
+        intervention_operator=args.intervention_operator,
     )
 
     print(f"device: {resolve_device(config.device)}", flush=True)
@@ -61,7 +75,11 @@ def main() -> int:
         encoder_tokenizer=encoder_tokenizer,
     )
 
-    print(json.dumps(result.to_dict(), indent=2), flush=True)
+    payload = {"config": asdict(config), "result": result.to_dict()}
+    if args.output:
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(json.dumps(payload, indent=2, allow_nan=False) + "\n")
+    print(json.dumps(payload, indent=2, allow_nan=False), flush=True)
     return 0
 
 
